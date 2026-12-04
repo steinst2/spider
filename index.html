@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4efe8">
+<title>Little Web — Spider Companion</title>
+<style>
+:root{--ink:#302d38;--muted:#716d79;--plum:#77658c;--cream:#f4efe8;--pink:#e7a7a5;--gold:#e8c77d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 18% 12%,#fff9ef 0,#f4efe8 42%,#e9e3ed 100%);color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+.panel{width:min(680px,100%);background:#ffffffc9;border:1px solid #ffffff;border-radius:28px;padding:clamp(24px,5vw,44px);box-shadow:0 22px 70px #44365318;text-align:center}
+.eyebrow{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--plum);font-weight:800}
+h1{font-size:clamp(2.2rem,7vw,4rem);line-height:1;margin:12px 0;color:#40364d}
+.lead{max-width:490px;margin:0 auto;color:var(--muted);line-height:1.65}
+.preview{width:190px;height:170px;margin:18px auto 12px;display:grid;place-items:center}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:14px 24px;cursor:pointer;background:#76618c;color:white;box-shadow:0 7px 0 #574766;transition:transform .15s,box-shadow .15s}
+button:hover{transform:translateY(-2px);box-shadow:0 9px 0 #574766}
+button:active{transform:translateY(4px);box-shadow:0 3px 0 #574766}
+button:disabled{opacity:.55;cursor:not-allowed}
+.note{font-size:.85rem;color:var(--muted);margin:18px auto 0;max-width:480px;line-height:1.55}
+.status{min-height:1.4em;margin-top:14px;font-size:.9rem;color:#5c506b}
+#pet-root{width:100%;height:100%;min-height:100%;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#fffdf8 0,#f8f2e9 55%,#eee7f0 100%);color:var(--ink);user-select:none;-webkit-user-select:none;text-align:left}
+#pet-root.in-page{height:440px;min-height:0;max-width:360px;margin:20px auto 0;border-radius:24px;border:1px solid #eee3ed}
+.pet-top{position:absolute;top:12px;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;z-index:5;font-size:12px;color:#716879}
+.pet-name{font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.mood{background:#ffffffb8;border:1px solid #fff;border-radius:99px;padding:5px 9px}
+.stage{position:absolute;inset:0;overflow:hidden;touch-action:pan-y}
+.web-corner{position:absolute;right:0;top:0;width:142px;height:142px;opacity:.88;pointer-events:none}
+.web-line{stroke:#b9a9c7;stroke-width:1.15;fill:none;stroke-linecap:round}
+.web-progress{stroke:#a98fb9;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s ease}
+.spider-wrap{position:absolute;width:116px;height:116px;left:calc(50% - 58px);top:calc(57% - 58px);display:grid;place-items:center;cursor:grab;z-index:3;touch-action:none;filter:drop-shadow(0 8px 5px #46354a20);transition:filter .2s}
+.spider-wrap:active{cursor:grabbing}
+.spider{width:112px;height:112px;overflow:visible;transition:transform .3s}
+.body{fill:#4c405b;stroke:#342b40;stroke-width:2}
+.belly{fill:#8b779e}
+.eye-white{fill:#fffaf2}
+.eye{fill:#312b3b}
+.cheek{fill:#eaa4a0;opacity:.8}
+.leg{fill:none;stroke:#493c58;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:50% 15%}
+.leg.thin{stroke-width:4.5}
+.spider-wrap.walk .leg.left{animation:legA .22s infinite alternate}
+.spider-wrap.walk .leg.right{animation:legB .22s infinite alternate}
+.spider-wrap.happy{animation:bounce .48s ease-in-out 2}
+.spider-wrap.happy .spider{animation:wiggle .18s ease-in-out 5}
+.spider-wrap.jump{animation:jump .58s cubic-bezier(.2,.8,.3,1)}
+.spider-wrap.sleep .spider{transform:scale(.91) rotate(8deg)}
+.spider-wrap.sleep{filter:drop-shadow(0 4px 4px #46354a18)}
+@keyframes legA{to{transform:rotate(13deg) translateY(-2px)}}
+@keyframes legB{to{transform:rotate(-13deg) translateY(2px)}}
+@keyframes bounce{50%{translate:0 -19px}}
+@keyframes wiggle{50%{rotate:5deg}}
+@keyframes jump{0%{translate:0 0}38%{translate:0 -75px}70%{translate:0 -68px}100%{translate:0 0}}
+.speech{position:absolute;z-index:4;left:50%;top:29%;transform:translateX(-50%);background:#fffdf9;border:1px solid #eee3ed;border-radius:16px;padding:8px 12px;font-size:13px;font-weight:750;box-shadow:0 5px 18px #40364d12;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.speech.show{opacity:1}
+.zs{position:absolute;right:-6px;top:6px;font-weight:900;color:#907ca5;opacity:0;pointer-events:none}
+.spider-wrap.sleep .zs{animation:zzz 2s infinite}
+@keyframes zzz{0%{opacity:0;transform:translate(0,8px) scale(.7)}40%{opacity:1}100%{opacity:0;transform:translate(15px,-18px) scale(1.1)}}
+.pet-bottom{position:absolute;bottom:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center;z-index:5;color:#756d7b;font-size:11px}
+.web-label{background:#ffffffb8;padding:5px 8px;border-radius:99px}
+.tip{opacity:.8}
+.sparkle{position:absolute;color:#d4a94f;pointer-events:none;animation:spark .7s ease-out forwards;z-index:6}
+@keyframes spark{to{transform:translateY(-28px) scale(.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="panel" id="landing">
+  <div class="eyebrow">a tiny friend for your screen</div>
+  <h1>Little Web</h1>
+  <p class="lead">A curious little jumping spider who likes gentle pets, tiny adventures, and making a home of their own.</p>
+  <div class="preview" aria-hidden="true">
+    <svg viewBox="0 0 140 140" width="160" height="160">
+      <g fill="none" stroke="#493c58" stroke-width="6" stroke-linecap="round">
+        <path d="M54 70 25 47 12 54M52 80 22 83 10 102M58 91 39 116 25 120M86 70 115 47 128 54M88 80 118 83 130 102M82 91 101 116 115 120"/>
+      </g>
+      <ellipse cx="70" cy="91" rx="25" ry="27" fill="#8b779e"/><ellipse cx="70" cy="58" rx="34" ry="29" fill="#4c405b"/>
+      <ellipse cx="56" cy="55" rx="10" ry="12" fill="#fffaf2"/><ellipse cx="84" cy="55" rx="10" ry="12" fill="#fffaf2"/>
+      <circle cx="58" cy="57" r="5" fill="#312b3b"/><circle cx="82" cy="57" r="5" fill="#312b3b"/>
+      <ellipse cx="43" cy="75" rx="7" ry="4" fill="#eaa4a0"/><ellipse cx="97" cy="75" rx="7" ry="4" fill="#eaa4a0"/>
+    </svg>
+  </div>
+  <button id="release">Release Spider</button>
+  <div class="status" id="status" role="status">Ready when you are.</div>
+  <p class="note">The floating pet uses Chrome's Document Picture-in-Picture feature. Keep this page open in a tab while your spider visits other tabs. If your school Chromebook blocks floating windows, you can still play with the spider on this page.</p>
+</main>
+
+<div id="pet-root" hidden>
+  <div class="stage" id="stage">
+    <div class="pet-top"><span class="pet-name">Little Web</span><span class="mood" id="mood">curious</span></div>
+    <svg class="web-corner" viewBox="0 0 150 150" aria-label="A tiny spider web growing in the corner">
+      <g class="web-line">
+        <path d="M150 0 L0 150 M150 0 L22 150 M150 0 L65 150 M150 0 L110 150 M150 0 L150 150 M150 0 L150 120 M150 0 L105 0 M150 0 L55 0 M150 0 L0 0"/>
+        <path d="M126 23 Q117 35 101 44 Q81 56 67 73 Q49 92 30 119 M105 0 Q104 24 91 39 Q73 60 52 80 Q32 101 15 135 M150 48 Q126 51 110 63 Q88 79 73 98 Q59 117 48 150 M150 88 Q126 87 111 98 Q91 113 81 133"/>
+      </g>
+      <path class="web-progress" id="web-progress" pathLength="1" d="M150 0 L0 150"/>
+    </svg>
+    <div class="speech" id="speech" aria-live="polite">Hello there!</div>
+    <div class="spider-wrap" id="spider" role="button" tabindex="0" aria-label="Pet the spider">
+      <svg class="spider" viewBox="0 0 140 140" aria-hidden="true">
+        <g>
+          <path class="leg left" d="M52 67 Q31 47 17 35 L8 37"/><path class="leg left thin" d="M49 79 Q24 72 12 84 L6 94"/><path class="leg left" d="M54 91 Q34 101 26 119 L18 124"/><path class="leg left thin" d="M61 96 Q51 117 53 130"/>
+          <path class="leg right" d="M88 67 Q109 47 123 35 L132 37"/><path class="leg right thin" d="M91 79 Q116 72 128 84 L134 94"/><path class="leg right" d="M86 91 Q106 101 114 119 L122 124"/><path class="leg right thin" d="M79 96 Q89 117 87 130"/>
+        </g>
+        <ellipse class="belly" cx="70" cy="96" rx="25" ry="29"/>
+        <ellipse class="body" cx="70" cy="61" rx="38" ry="33"/>
+        <ellipse class="eye-white" cx="55" cy="56" rx="12" ry="15"/><ellipse class="eye-white" cx="85" cy="56" rx="12" ry="15"/>
+        <circle class="eye" cx="58" cy="58" r="6"/><circle class="eye" cx="82" cy="58" r="6"/>
+        <circle cx="60" cy="55" r="2" fill="white"/><circle cx="84" cy="55" r="2" fill="white"/>
+        <ellipse class="cheek" cx="39" cy="78" rx="8" ry="4.5"/><ellipse class="cheek" cx="101" cy="78" rx="8" ry="4.5"/>
+        <path d="M65 82 Q70 87 75 82" fill="none" stroke="#e8c5bd" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <div class="zs" aria-hidden="true">z z</div>
+    </div>
+    <div class="pet-bottom"><span class="web-label" id="web-label">web: just started</span><span class="tip">tap to pet · drag to move</span></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const release = document.getElementById('release');
+  const status = document.getElementById('status');
+  const root = document.getElementById('pet-root');
+  const landing = document.getElementById('landing');
+  const supportsPiP = 'documentPictureInPicture' in window;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let pipWindow = null, inPage = false, bound = false;
+  let stage, spider, mood, speech, progress, webLabel;
+  let x = 0, y = 0, vx = 1.1, vy = .65, dragging = false, moved = false, sleeping = false;
+  let lastX = 0, lastY = 0, lastTime = 0, web = 0, raf = 0;
+  let speechTimer = 0, moodTimer = 0, napTimer = 0, happyTimer = 0, jumpTimer = 0;
+
+  const petLines = ['Hi, friend!','That tickles!','I like it here.','Have you seen my web?','Boing!','You found me!'];
+  const idleLines = ['Just exploring.','I like it here.','Have you seen my web?','La la la...'];
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+
+  // Timers and animation frames must run in the window the spider lives in.
+  // The original tab is hidden while the user visits other tabs, so its
+  // requestAnimationFrame stops and its timers get throttled.
+  const win = () => pipWindow || window;
+  const later = (fn, ms) => win().setTimeout(fn, ms);
+  const cancel = id => { try { win().clearTimeout(id); } catch (e) {} };
+
+  function getEls(){
+    stage = root.querySelector('#stage'); spider = root.querySelector('#spider');
+    mood = root.querySelector('#mood'); speech = root.querySelector('#speech');
+    progress = root.querySelector('#web-progress'); webLabel = root.querySelector('#web-label');
+  }
+  function say(message){
+    if (!speech) return;
+    cancel(speechTimer);
+    if (!message) { speech.classList.remove('show'); return; }
+    speech.textContent = message; speech.classList.add('show');
+    speechTimer = later(() => speech && speech.classList.remove('show'), 1700);
+  }
+  function setMood(value){ if (mood) mood.textContent = value; }
+  function setMoodFor(value, ms){ setMood(value); cancel(moodTimer); moodTimer = later(() => { if (!sleeping) setMood('curious'); }, ms); }
+  function bounds(){ return { w: stage.clientWidth, h: stage.clientHeight }; }
+  function place(){
+    if (!spider) return;
+    const b = bounds();
+    x = Math.max(8, Math.min(b.w - 124, x)); y = Math.max(55, Math.min(b.h - 125, y));
+    spider.style.left = x + 'px'; spider.style.top = y + 'px';
+  }
+  function sparkle(px, py){
+    const s = stage.ownerDocument.createElement('span');
+    s.className = 'sparkle'; s.textContent = pick(['✦','♡','✧']);
+    s.style.left = (px + 45) + 'px'; s.style.top = (py + 12) + 'px';
+    stage.appendChild(s); later(() => s.remove(), 750);
+  }
+  function wake(){ sleeping = false; cancel(napTimer); if (spider) spider.classList.remove('sleep'); setMood('curious'); }
+  function nap(){
+    sleeping = true; spider.classList.remove('walk','happy'); spider.classList.add('sleep');
+    setMood('sleepy'); say('A tiny nap...');
+    cancel(napTimer); napTimer = later(wake, 2600);
+  }
+  function updateWeb(){
+    if (progress) progress.style.strokeDashoffset = String(1 - web);
+    if (webLabel) webLabel.textContent = web < .2 ? 'web: just started' : web < .55 ? 'web: taking shape' : web < .9 ? 'web: looking lovely' : 'web: all finished!';
+  }
+  function pet(){
+    if (!spider) return;
+    if (sleeping) wake();
+    spider.classList.remove('walk'); spider.classList.add('happy');
+    setMoodFor('happy', 2500); say(pick(petLines)); sparkle(x, y);
+    cancel(happyTimer); happyTimer = later(() => spider && spider.classList.remove('happy'), 1000);
+    web = Math.min(1, web + .025); updateWeb();
+  }
+  function jump(){
+    if (!spider || dragging) return;
+    if (sleeping) wake();
+    const b = bounds();
+    x = Math.random() * (b.w - 135) + 8; y = Math.random() * (b.h - 180) + 70; place();
+    spider.classList.add('jump'); setMoodFor('bouncy', 2000); say('Boing!');
+    cancel(jumpTimer); jumpTimer = later(() => spider && spider.classList.remove('jump'), 650);
+    web = Math.min(1, web + .04); updateWeb();
+  }
+  function tick(now){
+    if (!stage || !spider) return;
+    const b = bounds();
+    if (!dragging && !sleeping && !reduced) {
+      x += vx; y += vy;
+      if (x < 4) vx = Math.abs(vx); else if (x > b.w - 124) vx = -Math.abs(vx);
+      if (y < 58) vy = Math.abs(vy); else if (y > b.h - 132) vy = -Math.abs(vy);
+    }
+    if (!dragging) place(); // also keeps the spider inside if the window is resized
+    spider.classList.toggle('walk', !dragging && !sleeping && !reduced && Math.floor(now / 500) % 2 === 0);
+    if (now - lastTime > 1000) {
+      lastTime = now;
+      if (!dragging && !sleeping) {
+        const r = Math.random();
+        if (r < .018) jump(); else if (r < .036) nap(); else if (r < .06) say(pick(idleLines));
+      }
+    }
+    raf = win().requestAnimationFrame(tick);
+  }
+  function bindPetEvents(){
+    if (bound) return; // listeners stay attached when the element moves between windows
+    bound = true;
+    spider.addEventListener('pointerdown', e => {
+      dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY;
+      spider.setPointerCapture(e.pointerId); spider.classList.remove('walk');
+    });
+    spider.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+      x += dx; y += dy; lastX = e.clientX; lastY = e.clientY; place();
+    });
+    spider.addEventListener('pointerup', () => {
+      if (!dragging) return;
+      dragging = false;
+      if (moved) { if (sleeping) wake(); setMoodFor('exploring', 2500); } else pet();
+    });
+    spider.addEventListener('pointercancel', () => { dragging = false; });
+    spider.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pet(); } });
+    stage.addEventListener('dblclick', e => { if (e.target === stage) jump(); });
+  }
+  function startPet(){
+    getEls(); bindPetEvents();
+    const b = bounds();
+    x = (b.w - 116) / 2; y = b.h * .57 - 58; place(); updateWeb();
+    lastTime = 0; sleeping = false; dragging = false; setMood('curious');
+    raf = win().requestAnimationFrame(tick);
+    later(() => say('Hello there!'), 250);
+  }
+  function stopPet(){
+    try { win().cancelAnimationFrame(raf); } catch (e) {}
+    [speechTimer, moodTimer, napTimer, happyTimer, jumpTimer].forEach(cancel);
+    dragging = false; sleeping = false;
+    if (spider) spider.classList.remove('walk','happy','jump','sleep');
+    if (speech) speech.classList.remove('show');
+  }
+  function showInPage(message){
+    stopPet();
+    root.classList.add('in-page'); root.hidden = false; landing.appendChild(root);
+    inPage = true; status.textContent = message;
+    if (supportsPiP) { release.textContent = 'Try Floating Window'; release.disabled = false; }
+    else release.hidden = true;
+    startPet();
+  }
+  async function launch(){
+    if (pipWindow) return;
+    if (!supportsPiP) { showInPage('Floating windows aren\u2019t available in this browser, so your spider is visiting right here.'); return; }
+    release.disabled = true; status.textContent = 'Opening your spider window…';
+    let w;
+    try {
+      w = await window.documentPictureInPicture.requestWindow({ width: 360, height: 440 });
+    } catch (err) {
+      release.disabled = false;
+      showInPage(err && err.name === 'NotAllowedError'
+        ? 'The browser didn\u2019t allow a floating window, so your spider is visiting right here.'
+        : 'Floating windows seem to be blocked here (maybe school settings), so your spider is visiting right here.');
+      return;
+    }
+    if (inPage) { stopPet(); inPage = false; }
+    pipWindow = w;
+    const d = w.document;
+    d.title = 'Little Web';
+    [...document.querySelectorAll('style,link[rel="stylesheet"]')].forEach(node => d.head.appendChild(node.cloneNode(true)));
+    d.documentElement.style.height = '100%'; // without this the pet area collapses to zero height
+    d.body.style.cssText = 'margin:0;padding:0;width:100%;height:100%;min-height:0;overflow:hidden;display:block;background:transparent;';
+    root.classList.remove('in-page'); root.hidden = false; d.body.appendChild(root);
+    w.addEventListener('pagehide', () => {
+      stopPet();
+      pipWindow = null;
+      root.hidden = true; document.body.appendChild(root);
+      release.disabled = false; release.hidden = false; release.textContent = 'Release Spider';
+      status.textContent = 'Your spider is safely back in its page.';
+    }, { once: true });
+    status.textContent = 'Your spider is out exploring! Keep this tab open.';
+    release.textContent = 'Release Spider';
+    startPet();
+  }
+
+  if (!supportsPiP) release.textContent = 'Meet Spider on This Page';
+  release.addEventListener('click', launch);
+})();
+</script>
+</body>
+</html>
