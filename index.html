@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f4efe8">
 <title>Little Friends — Screen Pets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ABeeZee&display=swap">
 <style>
 :root{--ink:#302d38;--muted:#716d79;--plum:#77658c}
 *{box-sizing:border-box}
@@ -35,9 +37,41 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
 .mood{background:#ffffffb8;border:1px solid #fff;border-radius:99px;padding:5px 9px}
 .stage{position:absolute;inset:0;overflow:hidden;touch-action:pan-y}
 .home{position:absolute;pointer-events:none;opacity:.92;z-index:1}
-.home.corner{top:0;right:0;width:142px;height:142px}
-.home.sky{top:30px;right:6px;width:130px;height:130px}
-.home.ground{bottom:30px;right:6px;width:130px;height:130px}
+.home.corner{top:58px;right:0;width:130px;height:130px}
+.home.sky{top:58px;right:6px;width:120px;height:120px}
+.home.ground{bottom:58px;right:6px;width:120px;height:120px}
+.needs{position:absolute;top:40px;left:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:5;font-size:11px}
+.meter{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+.meter .ico{font-size:13px;line-height:1}
+.bar{flex:1;height:7px;border-radius:9px;background:#3a2f4a14;overflow:hidden}
+.bar i{display:block;height:100%;width:50%;border-radius:9px;background:#7cc38a;transition:width .5s,background .5s}
+.meter.mid .bar i{background:#e8c26a}
+.meter.low .bar i{background:#e98b7f}
+.meter.low .ico{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.35)}}
+.toolbar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px;z-index:5}
+.act{all:unset;box-sizing:border-box;flex:1;cursor:pointer;background:#ffffffd9;border:1.5px solid #fff;border-radius:14px;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;font-size:10.5px;font-weight:800;color:#5c506b;box-shadow:0 3px 0 #3a2f4a14;transition:transform .1s}
+.act .e{font-size:18px;line-height:1.15}
+.act:hover{background:#fff}
+.act:active{transform:translateY(2px);box-shadow:none}
+.act:focus-visible{outline:3px solid #a98fb9;outline-offset:1px}
+.homebox{flex:1.35;background:#ffffffb8;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:#5c506b;line-height:1.35;text-align:center}
+.item{position:absolute;width:28px;height:28px;display:grid;place-items:center;font-size:24px;line-height:1;z-index:2;cursor:pointer;filter:drop-shadow(0 3px 2px #0002);user-select:none;-webkit-user-select:none;touch-action:none}
+.item.job{animation:bob 1.6s ease-in-out infinite}
+.item.toy{animation:spin 1s linear infinite}
+.item.pop{animation:pop .35s forwards;pointer-events:none}
+@keyframes bob{50%{translate:0 -6px}}
+@keyframes spin{to{rotate:360deg}}
+@keyframes pop{to{transform:scale(1.7);opacity:0}}
+.flower{position:absolute;bottom:60px;font-size:20px;z-index:1;animation:sprout .8s ease-out both;pointer-events:none}
+@keyframes sprout{from{transform:scale(0) translateY(12px)}}
+.critter{position:absolute;font-size:19px;z-index:2;pointer-events:none;left:0;top:0}
+.flip{transform-box:view-box;transform-origin:70px 70px;transition:transform .2s}
+.pet-wrap.face-left .flip{transform:scaleX(-1)}
+.pet-wrap.eat .pet-svg{animation:chomp .15s 6 alternate}
+@keyframes chomp{to{transform:scale(1.07,.93)}}
+.stage::after{content:'';position:absolute;inset:0;background:#2a2340;opacity:0;transition:opacity .8s;pointer-events:none;z-index:4}
+.stage.night::after{opacity:.2}
 .grow{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1;transition:stroke-dashoffset .8s ease}
 .pet-wrap{--swing:13deg;position:absolute;width:116px;height:116px;left:calc(50% - 58px);top:calc(57% - 58px);display:grid;place-items:center;cursor:grab;z-index:3;touch-action:none;filter:drop-shadow(0 8px 5px #46354a20);transition:filter .2s}
 .pet-wrap:active{cursor:grabbing}
@@ -49,6 +83,11 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
 .pet-wrap.walk .leg.right{animation:legB .22s infinite alternate}
 .pet-wrap.walk .tail,.pet-wrap.happy .tail{animation:wag .2s infinite alternate}
 .pet-wrap.happy .flop{animation:flop .2s 6 alternate}
+.pet-wrap.slither.walk .pet-svg{animation:slither .45s ease-in-out infinite alternate}
+@keyframes slither{from{transform:skewX(-5deg) translateX(-2px)}to{transform:skewX(5deg) translateX(2px)}}
+.tongue{opacity:0}
+.pet-wrap.happy .tongue,.pet-wrap.eat .tongue{animation:flick .15s 8 alternate}
+@keyframes flick{to{opacity:1}}
 .pet-wrap.happy{animation:bounce .48s ease-in-out 2}
 .pet-wrap.happy .pet-svg{animation:wiggle .18s ease-in-out 5}
 .pet-wrap.jump{animation:jump .58s cubic-bezier(.2,.8,.3,1)}
@@ -61,7 +100,93 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
 @keyframes bounce{50%{translate:0 -19px}}
 @keyframes wiggle{50%{rotate:5deg}}
 @keyframes jump{0%{translate:0 0}38%{translate:0 -75px}70%{translate:0 -68px}100%{translate:0 0}}
-.speech{position:absolute;z-index:4;left:50%;top:29%;transform:translateX(-50%);background:#fffdf9;border:1px solid #eee3ed;border-radius:16px;padding:8px 12px;font-size:13px;font-weight:750;box-shadow:0 5px 18px #40364d12;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.speech{position:absolute;z-index:6;left:50%;top:29%;transform:translate(-50%,-100%);background:#fffdf9;border:1px solid #eee3ed;border-radius:16px;padding:8px 12px;font-size:13px;font-weight:750;line-height:1.3;box-shadow:0 5px 18px #40364d12;width:max-content;max-width:230px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.speech.kind{background:#fff8e6;border-color:#f3dfa8}
+.math{position:absolute;left:8px;right:8px;top:58px;bottom:62px;z-index:7;background:#fffdfb;border:1px solid #eee3ed;border-radius:18px;box-shadow:0 10px 30px #40364d26;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;overflow:auto;font-family:"ABeeZee",Verdana,serif;font-size:13px;color:#3b3446}
+.math[hidden]{display:none}
+.math button{font-family:inherit}
+.math-head{display:flex;align-items:center;gap:6px}
+.tabs{display:flex;gap:4px;flex:1}
+.tab,.chip,.link,.key{all:unset;box-sizing:border-box;cursor:pointer;font-weight:700;border-radius:99px;text-align:center}
+.tab{padding:5px 10px;background:#f3eef6;font-size:12px}
+.tab[aria-selected="true"]{background:var(--accent,#76618c);color:#fff}
+.x{all:unset;cursor:pointer;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#f3eef6;font-size:13px}
+.chips{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.chip{min-width:38px;padding:4px 9px;background:#f6f2f8;border:1.5px solid #ebe3f0;font-size:13px}
+.chip[aria-pressed="true"]{border-color:var(--accent,#76618c);background:#fff;color:var(--accent,#76618c)}
+.problem{font-size:28px;text-align:center;padding:4px 0;letter-spacing:.02em}
+.answer-row{display:flex;gap:6px}
+.answer-row input{flex:1;min-width:0;font:inherit;font-size:20px;padding:7px 10px;border-radius:12px;border:2px solid #e3d9ea;text-align:center;background:#fff;color:inherit}
+.answer-row input:focus{outline:none;border-color:var(--accent,#76618c)}
+.go{all:unset;box-sizing:border-box;cursor:pointer;background:var(--accent,#76618c);color:#fff;font-weight:700;border-radius:12px;padding:8px 14px}
+.go:focus-visible,.tab:focus-visible,.chip:focus-visible,.link:focus-visible,.key:focus-visible,.x:focus-visible{outline:3px solid #a98fb9;outline-offset:1px}
+.msg{min-height:1.3em;text-align:center;font-weight:700;color:#5c506b;line-height:1.35}
+.msg.good{color:#2f7a44}
+.links{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.link{padding:4px 10px;background:#f6f2f8;font-size:12px}
+.steps{background:#f7f3fa;border-radius:12px;padding:8px 10px 8px 6px;line-height:1.5}
+.steps ol{margin:0;padding-left:22px}
+.steps li+li{margin-top:3px}
+.streak{text-align:center;font-size:12px;color:#716d79}
+.keys{display:flex;gap:4px;justify-content:center}
+.key{width:40px;padding:4px 0;background:#f6f2f8;border:1.5px solid #ebe3f0;font-size:16px}
+.helpnote{font-size:12px;color:#716d79;line-height:1.4}
+.top-right{display:flex;gap:6px;align-items:center}
+.homepill{background:#ffffffb8;border:1px solid #fff;border-radius:99px;padding:5px 8px;font-weight:800;white-space:nowrap}
+.fcard{position:absolute;left:10px;right:10px;top:62px;z-index:6;background:#ffffffeb;border:1px solid #fff;border-radius:16px;padding:8px 12px 10px;box-shadow:0 6px 18px #40364d18;font-family:"ABeeZee",Verdana,serif;color:#3b3446}
+.fcard[hidden]{display:none}
+.ftop{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#5c506b;font-weight:700}
+#f-task{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#f-kind{white-space:nowrap}
+.ftime{font-size:34px;text-align:center;line-height:1.15;font-variant-numeric:tabular-nums}
+.fbar{height:8px;border-radius:9px;background:#3a2f4a14;overflow:hidden;margin:4px 0 7px}
+.fbar i{display:block;height:100%;width:0;background:var(--accent,#76618c);border-radius:9px;transition:width 1s linear}
+.fbtns{display:flex;gap:6px;justify-content:center}
+.fbtns .link{font-family:inherit}
+.pet-wrap.knit .pet-svg{animation:knit 1.4s ease-in-out infinite}
+@keyframes knit{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(1px)}}
+.land-badge{display:block;width:60px;height:60px;object-fit:contain;margin:0 auto 10px}
+.land-badge[hidden],.badge[hidden]{display:none}
+.badge{width:20px;height:20px;border-radius:50%;object-fit:contain;background:#fff;margin-right:6px;flex:none}
+.pet-name{display:flex;align-items:center;min-width:0}
+.settings{max-width:460px;margin:0 auto 18px;text-align:left;background:#faf7fb;border:1px solid #efe8f2;border-radius:16px;padding:10px 14px}
+.settings summary{cursor:pointer;font-weight:800;color:#5c506b}
+.set-label{display:block;font-size:.85rem;color:#5c506b;margin:12px 0 6px;line-height:1.45}
+.settings textarea{width:100%;font:inherit;font-size:.9rem;padding:8px 10px;border-radius:12px;border:2px solid #e3d9ea;resize:vertical;background:#fff;color:inherit}
+.settings textarea:focus{outline:none;border-color:var(--accent)}
+.badge-row{display:flex;gap:10px;align-items:center}
+.filebtn{cursor:pointer;font-weight:800;font-size:.85rem;background:#fff;border:2px solid #e3d9ea;border-radius:99px;padding:6px 14px;color:#5c506b}
+.filebtn:focus-within{outline:3px solid var(--accent)}
+.linkbtn{all:unset;cursor:pointer;font-size:.85rem;color:#8a5a5a;text-decoration:underline}
+.env{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sand{position:absolute;left:-10%;right:-10%;bottom:0;height:100px;background:linear-gradient(#f4e4b8,#e6cf93);border-radius:50% 50% 0 0/22px 22px 0 0}
+.ray{position:absolute;top:-30px;width:46px;height:320px;background:linear-gradient(#ffffff66,#ffffff00);transform:rotate(14deg)}
+.bubble{position:absolute;bottom:96px;width:10px;height:10px;border-radius:50%;border:1.5px solid #ffffffd9;background:#ffffff40;animation:rise 6s linear infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:0}10%{opacity:1}100%{transform:translate(8px,-330px);opacity:0}}
+.pet-wrap.swim .pet-svg{animation:float 2.4s ease-in-out infinite}
+.pet-wrap.swim.walk .pet-svg{animation:float .8s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-5px) rotate(-2deg)}}
+.values-strip{margin:10px auto 0;font-size:.8rem;color:#5c506b;max-width:520px;line-height:1.6}
+.values-strip b{color:var(--accent)}
+.values-strip span{display:inline-block;background:#f6f2f8;border-radius:99px;padding:1px 9px;margin:2px 2px}
+.two-col{display:flex;gap:8px;margin-bottom:6px}
+.two-col input{flex:1;min-width:0;font:inherit;font-size:.9rem;padding:7px 10px;border-radius:12px;border:2px solid #e3d9ea;background:#fff;color:inherit}
+.act{font-size:10px}
+.act.stuck{background:#fff4dc;border-color:#ffe7b0}
+.rstep{display:flex;flex-direction:column;gap:8px}
+.rstep[hidden]{display:none}
+.breath{position:relative;height:150px;display:grid;place-items:center}
+.ring{width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,var(--accent,#76618c));opacity:.8;transform:scale(.8);transition:transform 4s ease-in-out}
+.btxt{position:absolute;bottom:0;font-weight:700;font-size:15px}
+.strats{display:flex;flex-direction:column;gap:5px}
+.strat{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:12px;background:#f6f2f8;border:1.5px solid #ebe3f0;font-size:13px}
+.strat .rec{margin-left:auto;font-size:10px;font-weight:700;color:var(--accent,#76618c);white-space:nowrap}
+.strat[aria-pressed="true"]{border-color:var(--accent,#76618c);background:#fff}
+.strat:focus-visible{outline:3px solid #a98fb9}
+.tally{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:11.5px}
+.tally span{background:#f6f2f8;border-radius:99px;padding:2px 8px}
+.kind-toggle{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;color:#5c506b;margin:0 auto 18px;cursor:pointer}
+.kind-toggle input{width:18px;height:18px;accent-color:var(--accent)}
 .speech.show{opacity:1}
 .zs{position:absolute;right:-6px;top:6px;font-weight:900;color:#907ca5;opacity:0;pointer-events:none}
 .pet-wrap.sleep .zs{animation:zzz 2s infinite}
@@ -76,26 +201,136 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
 </head>
 <body>
 <main class="panel" id="landing">
-  <div class="eyebrow">a tiny friend for your screen</div>
+  <img class="land-badge" id="land-badge" alt="School badge" hidden>
+  <div class="eyebrow">a tiny friend who helps you persevere</div>
   <h1 id="title">Little Web</h1>
   <p class="lead" id="lead"></p>
+  <div class="values-strip" id="values-strip"></div>
   <div class="preview" id="preview" aria-hidden="true"></div>
   <div class="picker" id="picker" role="radiogroup" aria-label="Choose your pet"></div>
+  <label class="kind-toggle"><input type="checkbox" id="kind-words" checked> Kind words from my pet (positive affirmations)</label><br>
+  <details class="settings">
+    <summary>✨ Kind words, values &amp; school badge</summary>
+    <label class="set-label" for="my-words">My own kind words (one per line). Your pet will say these to you!</label>
+    <textarea id="my-words" rows="3" maxlength="400" placeholder="I am a hard worker.&#10;I can learn anything with practice.&#10;I am kind to others."></textarea>
+    <label class="set-label" for="values-title">Our values (one per line). They show up in check-ins and encouragement.</label>
+    <div class="two-col"><input id="values-title" maxlength="30" placeholder="Duke Values"><input id="team-name" maxlength="20" placeholder="Dukes" aria-label="Team name"></div>
+    <textarea id="values-list" rows="5" maxlength="400"></textarea>
+    <div class="set-label">School badge (optional): pick your school's logo image to show it with your pet.</div>
+    <div class="badge-row"><label class="filebtn">Choose image…<input type="file" id="badge-file" accept="image/*" hidden></label><button class="linkbtn" id="badge-clear" hidden>Remove badge</button></div>
+  </details>
   <button class="main" id="release">Release</button>
   <div class="status" id="status" role="status">Pick a friend, then release them!</div>
+  <p class="note" id="how"></p>
   <p class="note">The floating pet uses Chrome's Document Picture-in-Picture feature. Keep this page open in a tab while your pet visits other tabs. If your school Chromebook blocks floating windows, you can still play with your pet on this page.</p>
 </main>
 
 <div id="pet-root" hidden>
   <div class="stage" id="stage">
-    <div class="pet-top"><span class="pet-name" id="pet-name">Little Web</span><span class="mood" id="mood">curious</span></div>
+    <div class="pet-top"><span class="pet-name"><img class="badge" id="badge" alt="" hidden><span id="pet-name">Little Web</span></span><span class="top-right"><span class="homepill" id="home-label"></span><span class="mood" id="mood">curious</span></span></div>
+    <div class="needs">
+      <div class="meter" id="m-food"><span class="ico" id="food-ico">🍎</span><span class="bar"><i></i></span></div>
+      <div class="meter" id="m-energy"><span class="ico">⚡</span><span class="bar"><i></i></span></div>
+      <div class="meter" id="m-fun"><span class="ico">💛</span><span class="bar"><i></i></span></div>
+    </div>
+    <div class="env" id="env" aria-hidden="true"></div>
     <svg class="home" id="home" viewBox="0 0 150 150" aria-hidden="true"></svg>
     <div class="speech" id="speech" aria-live="polite"></div>
     <div class="pet-wrap" id="pet" role="button" tabindex="0" aria-label="Pet your friend">
       <svg class="pet-svg" id="pet-svg" viewBox="0 0 140 140" aria-hidden="true"></svg>
       <div class="zs" aria-hidden="true">z z</div>
     </div>
-    <div class="pet-bottom"><span class="home-label" id="home-label"></span><span class="tip">tap to pet · drag to move</span></div>
+    <div class="toolbar">
+      <button class="act" id="btn-feed"><span class="e" id="feed-e">🍎</span>Feed</button>
+      <button class="act" id="btn-play"><span class="e" id="play-e">🎾</span>Play</button>
+      <button class="act" id="btn-nap"><span class="e" id="nap-e">💤</span><span id="nap-lbl">Nap</span></button>
+      <button class="act" id="btn-math"><span class="e">🧮</span>Math</button>
+      <button class="act" id="btn-focus"><span class="e">⏱️</span><span id="focus-lbl">Focus</span></button>
+      <button class="act stuck" id="btn-stuck"><span class="e">🧗</span>Stuck?</button>
+    </div>
+    <div class="fcard" id="focus-card" hidden>
+      <div class="ftop"><span id="f-task">Focus time</span><span id="f-kind"></span></div>
+      <div class="ftime" id="f-time" role="timer" aria-live="off">15:00</div>
+      <div class="fbar"><i id="f-bar"></i></div>
+      <div class="fbtns"><button class="link" id="f-pause">Pause</button><button class="link" id="f-stuck">🧗 I'm stuck</button><button class="link" id="f-stop">Stop</button></div>
+    </div>
+    <div class="math" id="reset-panel" hidden role="dialog" aria-label="Get back on track">
+      <div class="math-head"><b style="flex:1;font-size:15px">🧗 Let's get back on track</b><button class="x" id="r-close" aria-label="Close">✕</button></div>
+      <div class="rstep" id="r1">
+        <div class="helpnote">Getting stuck is part of learning. Everyone gets stuck! How are you feeling right now?</div>
+        <div class="chips" id="r-feel"></div>
+        <div class="msg" id="r1-msg"></div>
+      </div>
+      <div class="rstep" id="r2" hidden>
+        <div class="breath"><div class="ring" id="r-ring"></div><div class="btxt" id="r-btxt">Breathe in...</div></div>
+        <div class="streak" id="r-count"></div>
+        <div class="links"><button class="link" id="r-skip">Skip ➜</button></div>
+      </div>
+      <div class="rstep" id="r3" hidden>
+        <div class="helpnote" style="font-weight:700">Pick a strategy to try:</div>
+        <div class="strats" id="r-strats"></div>
+        <div class="msg" id="r3-msg"></div>
+        <button class="go" id="r-next" hidden style="text-align:center">Next ➜</button>
+      </div>
+      <div class="rstep" id="r4" hidden>
+        <label class="helpnote" for="r-step" style="font-weight:700">What's one tiny next step?</label>
+        <div class="answer-row"><input id="r-step" maxlength="60" autocomplete="off" placeholder="Read the first question again" style="font-size:15px;text-align:left"></div>
+        <button class="go" id="r-go" style="text-align:center">Start a 5-minute try</button>
+        <div class="links"><button class="link" id="r-ready">I'm ready, back to work!</button></div>
+      </div>
+    </div>
+    <div class="math" id="focus-panel" hidden role="dialog" aria-label="Focus timer">
+      <div class="math-head"><b style="flex:1;font-size:15px">⏱️ Focus time</b><button class="x" id="f-close" aria-label="Close focus timer">✕</button></div>
+      <div id="f-setup" style="display:flex;flex-direction:column;gap:9px">
+        <label class="helpnote" for="f-task-in">What are you working on?</label>
+        <div class="answer-row"><input id="f-task-in" maxlength="40" autocomplete="off" placeholder="Reading, homework, practicing..." style="font-size:15px;text-align:left"></div>
+        <div class="helpnote">How long?</div>
+        <div class="chips" id="f-durs"></div>
+        <button class="go" id="f-start" style="text-align:center">Start focusing</button>
+        <div class="helpnote" id="f-how"></div>
+        <div class="streak" id="f-stats"></div>
+        <div class="tally" id="f-tally"></div>
+        <button class="link" id="f-jar-btn" style="align-self:center">🫙 Read my Proud Jar</button>
+        <div class="steps" id="f-jar" hidden></div>
+      </div>
+      <div id="f-done" style="display:none;flex-direction:column;gap:9px;text-align:center">
+        <div style="font-size:40px;line-height:1.1" id="f-done-icon">🎉</div>
+        <div class="msg good" id="f-done-msg"></div>
+        <div class="helpnote" style="font-weight:700">How did it go?</div>
+        <div class="chips" id="f-feel"><button class="chip" data-f="great">💪 Stayed focused</button><button class="chip" data-f="ok">🙂 Mostly</button><button class="chip" data-f="hard">🌱 It was hard</button></div>
+        <div class="msg" id="f-feel-msg"></div>
+        <div class="helpnote" style="font-weight:700" id="f-val-q">Which value did you show?</div>
+        <div class="chips" id="f-vals"></div>
+        <div class="answer-row"><input id="f-proud" maxlength="80" autocomplete="off" placeholder="Something I'm proud of..." style="font-size:14px;text-align:left"><button class="go" id="f-proud-save">Add to jar</button></div>
+        <button class="go" id="f-break" style="text-align:center">Take a 5-minute break</button>
+        <div class="links"><button class="link" id="f-again">Focus again</button><button class="link" id="f-finish">All done</button></div>
+      </div>
+    </div>
+    <div class="math" id="math" hidden role="dialog" aria-label="Math helper">
+      <div class="math-head">
+        <div class="tabs" role="tablist">
+          <button class="tab" id="tab-practice" role="tab" aria-selected="true">Practice</button>
+          <button class="tab" id="tab-help" role="tab" aria-selected="false">Help me solve</button>
+        </div>
+        <button class="x" id="math-close" aria-label="Close math">✕</button>
+      </div>
+      <div id="pane-practice" style="display:flex;flex-direction:column;gap:8px">
+        <div class="chips" id="ops" aria-label="Kind of problem"></div>
+        <div class="chips" id="lvls" aria-label="How hard"></div>
+        <div class="problem" id="problem" aria-live="polite"></div>
+        <div class="answer-row"><input id="answer" inputmode="numeric" autocomplete="off" aria-label="Your answer" placeholder="?"><button class="go" id="check">Check</button></div>
+        <div class="msg" id="math-msg" aria-live="polite"></div>
+        <div class="links"><button class="link" id="hint">💡 Hint</button><button class="link" id="show">Show me how</button><button class="link" id="next">New problem ➜</button></div>
+        <div class="steps" id="p-steps" hidden></div>
+        <div class="streak" id="streak"></div>
+      </div>
+      <div id="pane-help" hidden style="display:flex;flex-direction:column;gap:8px">
+        <label class="helpnote" for="q">Type a problem and I'll show you how to solve it, step by step. Like <b>47 + 38</b>, <b>82 − 47</b>, <b>23 × 6</b> or <b>84 ÷ 4</b>.</label>
+        <div class="answer-row"><input id="q" autocomplete="off" placeholder="47 + 38"><button class="go" id="solve">Show me</button></div>
+        <div class="keys"><button class="key" data-k="+">+</button><button class="key" data-k="−">−</button><button class="key" data-k="×">×</button><button class="key" data-k="÷">÷</button></div>
+        <div class="steps" id="h-steps" hidden></div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -257,47 +492,326 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
         + sunRays.map(d => `<path class="grow" pathLength="1" d="${d}" stroke="#f0b44c" stroke-width="4"/>`).join('')
     }
   };
-  const ORDER = ['spider', 'unicorn', 'rhino', 'puppy', 'lion'];
-  const STAGES = ['just started', 'taking shape', 'looking lovely', 'all finished!'];
+  ANIMALS.lab = {
+    label: 'Lab Pup', name: 'Snowball', home: 'cozy bed', homePos: 'ground', swing: '9deg',
+    blurb: 'A snowy-white Labrador puppy who loves fetch, cuddles, and collecting socks for the coziest bed ever.',
+    accent: ['#4f7398', '#395676'], bg: ['#fdfdfb', '#f3f1ea', '#e6eef6'],
+    jump: 'Boing boing!', nap: 'Snuggle nap...',
+    pet: ['Hi, friend!', 'Best. Day. Ever!', 'More pets please!', 'You’re my favorite!', 'You found me!'],
+    idle: ['Sniff sniff...', 'Socks are the best.', 'Wanna play fetch?', 'I love you already!'],
+    svg: `<path class="tail" d="M99 100 Q120 96 122 80" stroke="#eadcc2" stroke-width="9" fill="none" stroke-linecap="round"/>`
+      + legs({ fill: '#fbf7ef', stroke: '#d9cbb4', paw: '#f1e6d1' })
+      + `<ellipse cx="70" cy="100" rx="30" ry="20" fill="#fbf7ef" stroke="#d9cbb4" stroke-width="2"/>
+         <ellipse cx="70" cy="58" rx="33" ry="29" fill="#fffcf6" stroke="#d9cbb4" stroke-width="2"/>
+         <path d="M48 84 Q70 95 92 84" stroke="#e46a6a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="70" cy="93" r="4" fill="#f2c94c" stroke="#d6a933" stroke-width="1.5"/>`
+      + face({ y: 52, sep: 15, rx: 9, ry: 11, pr: 6.5, eyeStroke: '#e6dccb', cheekY: 70, cheekSep: 30, cheek: '#f3a9a4', smileY: 0 })
+      + `<g class="flop"><ellipse cx="38" cy="58" rx="10" ry="20" transform="rotate(16 38 58)" fill="#eadcc2"/></g>
+         <g class="flop"><ellipse cx="102" cy="58" rx="10" ry="20" transform="rotate(-16 102 58)" fill="#eadcc2"/></g>
+         <ellipse cx="70" cy="73" rx="15" ry="10" fill="#fffefb" stroke="#efe5d4" stroke-width="1"/>
+         <path d="M67 77 Q70 86 73 77 Z" fill="#ef8f97"/>
+         <path d="M63 75 Q66.5 79 70 75 Q73.5 79 77 75" fill="none" stroke="#3a2e2a" stroke-width="2" stroke-linecap="round"/>
+         <ellipse cx="70" cy="68" rx="6" ry="4.5" fill="#3a2e2a"/>`,
+    homeSvg: () => {
+      const parts = [ring(75, 114, 58, 19), ring(75, 116, 44, 12), 'M34 104 Q30 94 44 93 L58 93 Q68 94 64 104 Z', 'M82 110 L91 102 L100 110 L109 102 L118 110'];
+      const colors = ['#d79db5', '#f0c3d4', '#8fbbe6', '#efbf5c'];
+      return `<ellipse cx="75" cy="114" rx="58" ry="19" fill="#f8edf2" opacity=".8"/>`
+        + parts.map((d, i) => `<path class="grow" pathLength="1" d="${d}" stroke="${colors[i]}" stroke-width="${i ? 3.5 : 5}"/>`).join('');
+    }
+  };
+  ANIMALS.kitten = {
+    label: 'Kitten', name: 'Mittens', home: 'cat tower', homePos: 'ground', swing: '9deg',
+    blurb: 'A tiny tabby kitten who pounces on everything and is stacking boxes into the purr-fect cat tower.',
+    accent: ['#655f7d', '#4a465d'], bg: ['#fdfcfd', '#f2f0f5', '#e8e6ef'],
+    jump: 'Pounce!', nap: 'Curled up... purrr',
+    pet: ['Purrrr...', 'Mew! Hi friend!', 'Scratch behind my ears!', 'You’re purr-fect!', 'You found me!'],
+    idle: ['Just pouncing.', 'Is that a red dot?', 'Mew mew.', 'Boxes are my favorite.'],
+    svg: `<path class="tail" d="M98 100 Q124 98 118 70 Q115 60 124 55" stroke="#b9b4c2" stroke-width="7" fill="none" stroke-linecap="round"/>`
+      + legs({ fill: '#b9b4c2', stroke: '#8d879a', paw: '#ffffff' })
+      + `<ellipse cx="70" cy="100" rx="30" ry="20" fill="#b9b4c2" stroke="#8d879a" stroke-width="2"/><ellipse cx="70" cy="104" rx="13" ry="11" fill="#f4f2f7"/>
+         <path d="M42 46 L39 14 L64 34 Z" fill="#b9b4c2" stroke="#8d879a" stroke-width="2" stroke-linejoin="round"/><path d="M45 39 L43 22 L57 34 Z" fill="#f3b6c4"/>
+         <path d="M98 46 L101 14 L76 34 Z" fill="#b9b4c2" stroke="#8d879a" stroke-width="2" stroke-linejoin="round"/><path d="M95 39 L97 22 L83 34 Z" fill="#f3b6c4"/>
+         <ellipse cx="70" cy="60" rx="34" ry="28" fill="#c4bfcc" stroke="#8d879a" stroke-width="2"/>
+         <path d="M63 35 L65 44 M70 33 L70 43 M77 35 L75 44" stroke="#8d879a" stroke-width="3" stroke-linecap="round"/>
+         <ellipse cx="70" cy="74" rx="15" ry="9" fill="#f4f2f7"/>`
+      + face({ y: 56, sep: 15, rx: 10, ry: 12, pr: 6.5, pupil: '#2e4a37', cheekY: 72, cheekSep: 28, cheek: '#f3b6c4', smileY: 0 })
+      + `<path d="M66.5 70 L73.5 70 L70 74 Z" fill="#ef9fb0" stroke="#ef9fb0" stroke-width="1.5" stroke-linejoin="round"/>
+         <path d="M64 76 Q67 79 70 75.5 Q73 79 76 76" fill="none" stroke="#6d6680" stroke-width="1.8" stroke-linecap="round"/>
+         <path d="M52 71 L32 67 M52 75 L32 77 M88 71 L108 67 M88 75 L108 77" stroke="#8d879a" stroke-width="1.5" stroke-linecap="round"/>`,
+    homeSvg: () => {
+      const boxes = ['M26 132 L78 132 L78 104 L26 104 Z', 'M82 132 L126 132 L126 106 L82 106 Z', 'M40 104 L98 104 L98 76 L40 76 Z', 'M54 76 L90 76 L90 52 L54 52 Z', 'M54 52 L45 42 M90 52 L99 42', 'M52 118 L52 104 M104 119 L104 106 M69 90 L69 76'];
+      return `<path d="${boxes.slice(0, 4).join(' ')}" stroke="#eadfce" stroke-width="3.5" fill="none" stroke-dasharray="4 5"/>`
+        + boxes.map((d, i) => `<path class="grow" pathLength="1" d="${d}" stroke="${i === 5 ? '#e7b468' : '#c18d57'}" stroke-width="${i === 5 ? 3 : 4}"/>`).join('');
+    }
+  };
+  ANIMALS.shepherd = {
+    label: 'Shepherd', name: 'Ranger', home: 'trail', homePos: 'ground', swing: '9deg',
+    blurb: 'A brave German Shepherd pup who sniffs out paw prints to blaze a trail through the woods.',
+    accent: ['#7a5530', '#573b1f'], bg: ['#fcfbf6', '#eef0e3', '#e3e9dc'],
+    jump: 'Arf arf!', nap: 'Guard-dog nap...',
+    pet: ['Hi, partner!', 'Good teamwork!', 'Ready for adventure!', 'I’ll keep you safe!', 'You found me!'],
+    idle: ['On patrol.', 'I smell an adventure.', 'Sniff sniff... this way!', 'Who’s a good pup? Me!'],
+    svg: `<g class="tail"><path d="M99 100 Q122 102 122 82" stroke="#c99257" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M122 88 Q123 82 121 77" stroke="#3b2f2a" stroke-width="9" fill="none" stroke-linecap="round"/></g>`
+      + legs({ fill: '#d7a165', stroke: '#a26e38', paw: '#ecc796' })
+      + `<ellipse cx="70" cy="100" rx="30" ry="20" fill="#d7a165" stroke="#a26e38" stroke-width="2"/>
+         <path d="M44 96 Q70 80 96 96 Q84 90 70 90 Q56 90 44 96 Z" fill="#3b2f2a"/><ellipse cx="70" cy="91" rx="24" ry="8" fill="#3b2f2a"/>
+         <ellipse cx="70" cy="106" rx="13" ry="9" fill="#ecc796"/>
+         <g class="flop"><path d="M40 46 L35 8 L61 31 Z" fill="#4a3a30" stroke="#3b2f2a" stroke-width="2" stroke-linejoin="round"/><path d="M42 38 L39 17 L55 31 Z" fill="#e8b48a"/></g>
+         <g class="flop"><path d="M100 46 L105 8 L79 31 Z" fill="#4a3a30" stroke="#3b2f2a" stroke-width="2" stroke-linejoin="round"/><path d="M98 38 L101 17 L85 31 Z" fill="#e8b48a"/></g>
+         <ellipse cx="70" cy="58" rx="33" ry="29" fill="#dcaa6e" stroke="#a26e38" stroke-width="2"/>
+         <path d="M60 31 Q70 27 80 31 L77 58 Q70 63 63 58 Z" fill="#5a4535"/>`
+      + face({ y: 53, sep: 17, rx: 9, ry: 11, pr: 6, cheekY: 70, cheekSep: 30, cheek: '#e99a7e', smileY: 0 })
+      + `<ellipse cx="70" cy="73" rx="15" ry="10" fill="#8a6545"/>
+         <path d="M67 78 Q70 87 73 78 Z" fill="#ef8f97"/>
+         <path d="M63 76 Q66.5 80 70 76 Q73.5 80 77 76" fill="none" stroke="#2b2220" stroke-width="2" stroke-linecap="round"/>
+         <ellipse cx="70" cy="68" rx="6" ry="4.5" fill="#2b2220"/>`,
+    homeSvg: () => {
+      const parts = [['M26 104 L36 78 L46 104 Z', '#6f9b6b', 3.5], ['M54 98 L63 74 L72 98 Z', '#6f9b6b', 3.5],
+        ['M6 140 Q28 120 50 128', '#d6b47f', 6], ['M50 128 Q76 134 86 116', '#d6b47f', 6], ['M86 116 Q94 100 114 104', '#d6b47f', 6],
+        ['M120 104 L120 66', '#8a6545', 3.5], ['M120 66 L142 74 L120 82', '#e46a6a', 3.5]];
+      return `<path d="M6 140 Q28 120 50 128 Q76 134 86 116 Q94 100 114 104" stroke="#ebe3d2" stroke-width="6" fill="none" stroke-dasharray="3 6" stroke-linecap="round"/>`
+        + parts.map(([d, c, w]) => `<path class="grow" pathLength="1" d="${d}" stroke="${c}" stroke-width="${w}"/>`).join('');
+    }
+  };
+  ANIMALS.python = {
+    label: 'Python', name: 'Pearl', home: 'den', homePos: 'ground', swing: '0deg', slither: true,
+    blurb: 'A gentle albino python with sunny yellow patterns who collects smooth stones to build a cozy den.',
+    accent: ['#8f6f14', '#6a520c'], bg: ['#fffdf5', '#f8f3e2', '#efe9dc'],
+    jump: 'Sssurprise!', nap: 'Coiled up... zzz',
+    pet: ['Hisss-ello, friend!', 'That tickles my scales!', 'You’re ssso nice!', 'Ssstay a while!', 'You found me!'],
+    idle: ['Just slithering.', 'Sssunbathing...', 'I’m a very friendly noodle.', 'Hiss hiss hooray!'],
+    svg: `<g class="tail"><path d="M104 116 Q126 118 128 104 Q129 95 121 96" stroke="#e1d3b0" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M104 116 Q126 118 128 104 Q129 95 121 96" stroke="#fbf6ea" stroke-width="8.5" fill="none" stroke-linecap="round"/></g>
+         <ellipse cx="70" cy="114" rx="40" ry="13" fill="#fbf6ea" stroke="#e1d3b0" stroke-width="2"/>
+         <ellipse cx="48" cy="114" rx="7" ry="4" fill="#f3d36b"/><ellipse cx="76" cy="119" rx="8" ry="3.5" fill="#f3d36b"/><ellipse cx="97" cy="111" rx="6" ry="3.5" fill="#f3d36b"/>
+         <ellipse cx="70" cy="100" rx="31" ry="11" fill="#fbf6ea" stroke="#e1d3b0" stroke-width="2"/>
+         <ellipse cx="56" cy="100" rx="6" ry="3.5" fill="#f3d36b"/><ellipse cx="86" cy="101" rx="6" ry="3.5" fill="#f3d36b"/>
+         <path d="M59 98 Q56 84 62 74 L78 74 Q84 84 81 98 Z" fill="#fbf6ea" stroke="#e1d3b0" stroke-width="2" stroke-linejoin="round"/>
+         <ellipse cx="70" cy="88" rx="5" ry="3" fill="#f3d36b"/>
+         <path class="tongue" d="M70 80 L70 90 M70 90 L66 94 M70 90 L74 94" stroke="#e0607e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+         <ellipse cx="70" cy="58" rx="33" ry="24" fill="#fffaf0" stroke="#e1d3b0" stroke-width="2"/>
+         <ellipse cx="70" cy="40" rx="9" ry="4" fill="#f3d36b"/><ellipse cx="50" cy="46" rx="5" ry="3" fill="#f3d36b"/><ellipse cx="90" cy="46" rx="5" ry="3" fill="#f3d36b"/>`
+      + face({ y: 56, sep: 14, rx: 9, ry: 10, pr: 5.5, pupil: '#d6537a', eyeStroke: '#eadcc0', cheekY: 68, cheekSep: 25, cheek: '#f4b3bd', smileY: 70, smile: '#d9a0a6' })
+      + `<circle cx="66" cy="65" r="1.2" fill="#c9b48a"/><circle cx="74" cy="65" r="1.2" fill="#c9b48a"/>`,
+    homeSvg: () => {
+      const parts = [[ring(36, 124, 22, 11), '#b3aa9c', 4], [ring(108, 124, 22, 11), '#b3aa9c', 4], ['M44 134 Q44 86 75 84 Q106 86 106 134', '#9a9287', 5],
+        ['M62 134 Q62 112 75 110 Q88 112 88 134', '#6f675d', 4], [ring(75, 76, 14, 8), '#c2b9ab', 3.5]];
+      return `<ellipse cx="75" cy="128" rx="66" ry="12" fill="#efe7da" opacity=".85"/>`
+        + parts.map(([d, c, w]) => `<path class="grow" pathLength="1" d="${d}" stroke="${c}" stroke-width="${w}"/>`).join('');
+    }
+  };
+  ANIMALS.gerbil = {
+    label: 'Gerbil', name: 'Pip', home: 'burrow', homePos: 'ground', swing: '10deg',
+    blurb: 'A speedy little gerbil with big round ears who gathers hay to dig the twistiest burrow ever.',
+    accent: ['#9a6a2e', '#71491b'], bg: ['#fffcf4', '#f6eddc', '#ebe3d3'],
+    jump: 'Zoom zoom!', nap: 'Tiny nap in the hay...',
+    pet: ['Squeak! Hi friend!', 'That tickles!', 'Wheee!', 'You’re so nice!', 'You found me!'],
+    idle: ['Dig dig dig...', 'Squeak squeak!', 'I love my wheel.', 'Running is my thing.'],
+    svg: `<g class="tail"><path d="M99 106 Q128 110 130 86" stroke="#c99f6c" stroke-width="3.5" fill="none" stroke-linecap="round"/><ellipse cx="130" cy="82" rx="4" ry="7" fill="#8a6a45"/></g>`
+      + legs({ y: 102, h: 24, w: 11, xs: [46, 59, 71, 84], fill: '#dcb47f', stroke: '#b38a55', paw: '#f6dcd2' })
+      + `<ellipse cx="70" cy="100" rx="30" ry="22" fill="#e0bb86" stroke="#b38a55" stroke-width="2"/><ellipse cx="70" cy="106" rx="16" ry="13" fill="#fbf1df"/>
+         <g class="flop"><circle cx="41" cy="33" r="13" fill="#e0bb86" stroke="#b38a55" stroke-width="2"/><circle cx="41" cy="34" r="8" fill="#f3b8b0"/></g>
+         <g class="flop"><circle cx="99" cy="33" r="13" fill="#e0bb86" stroke="#b38a55" stroke-width="2"/><circle cx="99" cy="34" r="8" fill="#f3b8b0"/></g>
+         <ellipse cx="70" cy="60" rx="32" ry="27" fill="#e8c592" stroke="#b38a55" stroke-width="2"/>`
+      + face({ y: 55, sep: 15, rx: 9, ry: 11, pr: 7.5, cheekY: 70, cheekSep: 26, cheek: '#f0a7a0', smileY: 0 })
+      + `<ellipse cx="70" cy="72" rx="11" ry="7.5" fill="#fbf1df"/>
+         <ellipse cx="70" cy="68" rx="3.5" ry="2.5" fill="#e88a96"/>
+         <path d="M66 74 Q68 76.5 70 74 Q72 76.5 74 74" fill="none" stroke="#8a6a45" stroke-width="1.6" stroke-linecap="round"/>
+         <rect x="67.6" y="75" width="4.8" height="4" rx="1" fill="#fff" stroke="#e0d2c0" stroke-width=".8"/>
+         <path d="M58 70 L40 66 M58 73 L40 75 M82 70 L100 66 M82 73 L100 75" stroke="#b38a55" stroke-width="1.3" stroke-linecap="round"/>`,
+    homeSvg: () => {
+      const parts = [['M4 96 L146 96', '#a7845c', 3], ['M30 96 Q28 116 48 118 Q70 120 74 106', '#b99368', 6], ['M74 106 Q80 132 104 128 Q122 124 118 110', '#b99368', 6],
+        [ring(118, 108, 13, 9), '#9c7a52', 4], [ring(40, 126, 12, 8), '#9c7a52', 4], ['M14 96 L18 84 M22 96 L22 82 M30 96 L27 85', '#d9b45a', 3]];
+      return `<rect x="4" y="96" width="142" height="44" rx="8" fill="#efe2cc" opacity=".8"/>`
+        + parts.map(([d, c, w]) => `<path class="grow" pathLength="1" d="${d}" stroke="${c}" stroke-width="${w}"/>`).join('');
+    }
+  };
+  const AQUARIUM = `<div class="ray" style="left:30px"></div><div class="ray" style="left:150px;opacity:.7"></div><div class="ray" style="left:260px;opacity:.5"></div>
+          <div class="sand"></div>
+          <span class="bubble" style="left:40px;animation-delay:0s"></span><span class="bubble" style="left:46px;width:6px;height:6px;animation-delay:1.4s"></span>
+          <span class="bubble" style="left:200px;animation-delay:2.6s"></span><span class="bubble" style="left:300px;width:7px;height:7px;animation-delay:4s"></span>
+          <span class="bubble" style="left:120px;width:6px;height:6px;animation-delay:3.2s"></span>`;
+  ANIMALS.goldfish = {
+    label: 'Goldfish', name: 'Bubbles', home: 'castle', homePos: 'ground', swing: '0deg', swim: true,
+    blurb: 'A bubbly little goldfish who zips around the aquarium collecting seashells to build an underwater castle.',
+    accent: ['#c45a12', '#93420a'], bg: ['#e9f8ff', '#bfe6f7', '#86c6e6'],
+    jump: 'Splash!', nap: 'Floating nap... blub',
+    pet: ['Blub blub! Hi!', 'That tickles my fins!', 'You’re fin-tastic!', 'Splishy splashy!', 'You found me!'],
+    idle: ['Blub blub...', 'I love my tank!', 'Swimming laps!', 'Ooh, bubbles!'],
+    flowers: ['🪸', '🐚', '🌿', '⭐', '🪸', '🌿'], critters: ['🐠', '🐡'],
+    env: AQUARIUM,
+    svg: `<g class="tail"><path d="M100 72 L130 46 Q137 72 130 98 Z" fill="#f8b45e" stroke="#d9732a" stroke-width="2" stroke-linejoin="round"/><path d="M106 72 L126 56 M106 72 L128 72 M106 72 L126 88" stroke="#e48a3a" stroke-width="1.5" stroke-linecap="round"/></g>
+         <path d="M46 44 Q64 16 90 40 Z" fill="#f8b45e" stroke="#d9732a" stroke-width="2" stroke-linejoin="round"/>
+         <path d="M50 100 Q60 122 78 104 Z" fill="#f8b45e" stroke="#d9732a" stroke-width="2" stroke-linejoin="round"/>
+         <ellipse cx="68" cy="70" rx="40" ry="33" fill="#f7983a" stroke="#d9732a" stroke-width="2"/>
+         <ellipse cx="66" cy="84" rx="24" ry="14" fill="#fbc07a"/>
+         <path d="M84 60 Q90 66 84 72 M92 66 Q98 72 92 78 M84 78 Q90 84 84 90" stroke="#e7802f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+         <g class="leg left"><path d="M34 82 Q20 88 24 100 Q34 96 40 88 Z" fill="#f8b45e" stroke="#d9732a" stroke-width="1.5"/></g>
+         <g class="leg right"><path d="M94 86 Q106 96 100 106 Q92 100 88 92 Z" fill="#f8b45e" stroke="#d9732a" stroke-width="1.5"/></g>`
+      + face({ y: 62, sep: 15, rx: 10, ry: 12, pr: 6.5, eyeStroke: '#e7a05a', cheekY: 78, cheekSep: 26, cheek: '#ef7f6a', smileY: 0 })
+      + `<ellipse cx="68" cy="82" rx="4" ry="3.2" fill="#b4461a"/>
+         <circle cx="30" cy="48" r="4" fill="#ffffff99" stroke="#ffffff" stroke-width="1"/><circle cx="22" cy="36" r="2.6" fill="#ffffff99" stroke="#ffffff" stroke-width="1"/>`,
+    homeSvg: () => {
+      const parts = [['M28 134 L28 92 L40 92 L40 84 M40 84 L46 84 L46 92 L52 92 L52 84 L58 84 L58 92', '#c99b6a', 3.5],
+        ['M92 92 L92 84 L98 84 L98 92 L104 92 L104 84 L110 84 L110 92 L122 92 L122 134', '#c99b6a', 3.5],
+        ['M58 92 L58 70 L64 70 L64 62 L70 62 L70 70 L80 70 L80 62 L86 62 L86 70 L92 70 L92 92', '#c99b6a', 3.5],
+        ['M28 134 L122 134 M64 134 L64 112 Q75 100 86 112 L86 134', '#a87b4c', 3.5],
+        ['M75 62 L75 44 L88 49 L75 54', '#e4572e', 3], ['M10 134 Q4 118 12 106 Q18 94 12 84 M136 134 Q144 116 136 104 Q130 92 138 80', '#3f9d6b', 4]];
+      return `<ellipse cx="75" cy="136" rx="72" ry="10" fill="#e9d39a" opacity=".9"/>`
+        + parts.map(([d, c, w]) => `<path class="grow" pathLength="1" d="${d}" stroke="${c}" stroke-width="${w}"/>`).join('');
+    }
+  };
+  ANIMALS.octopus = {
+    label: 'Octopus', name: 'Inky', home: 'treasure cave', homePos: 'ground', swing: '9deg', swim: true,
+    blurb: 'A clever, curious octopus who never gives up. Eight arms means eight ways to try again! Inky collects shiny treasures for a secret cave.',
+    accent: ['#7a4fa3', '#5a3a7a'], bg: ['#eef6ff', '#c4e3f5', '#8cc3e3'],
+    jump: 'Whoosh!', nap: 'Squishy nap... zzz',
+    pet: ['Hi, friend!', 'Eight-arm hug!', 'That tickles my tentacles!', 'You\u2019re awesome!', 'You found me!'],
+    idle: ['Eight arms, zero quitting!', 'Ooh, something shiny...', 'Blub blub.', 'Octopuses solve puzzles. So can you!'],
+    flowers: ['🪸', '🐚', '🌿', '💎', '🪸', '⭐'], critters: ['🐠', '🐢'],
+    env: AQUARIUM,
+    svg: `<g class="leg left"><path d="M46 86 Q28 98 33 113 Q37 122 28 125" stroke="#8a5fb3" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M46 86 Q28 98 33 113 Q37 122 28 125" stroke="#b48ad6" stroke-width="7.5" fill="none" stroke-linecap="round"/></g><g class="leg right"><path d="M56 91 Q48 109 55 121 Q59 128 52 132" stroke="#8a5fb3" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M56 91 Q48 109 55 121 Q59 128 52 132" stroke="#b48ad6" stroke-width="7.5" fill="none" stroke-linecap="round"/></g><g class="leg left"><path d="M65 94 Q61 114 66 128" stroke="#8a5fb3" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M65 94 Q61 114 66 128" stroke="#b48ad6" stroke-width="7.5" fill="none" stroke-linecap="round"/></g><g class="leg right"><path d="M75 94 Q79 114 74 128" stroke="#8a5fb3" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M75 94 Q79 114 74 128" stroke="#b48ad6" stroke-width="7.5" fill="none" stroke-linecap="round"/></g><g class="leg left"><path d="M84 91 Q92 109 85 121 Q81 128 88 132" stroke="#8a5fb3" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M84 91 Q92 109 85 121 Q81 128 88 132" stroke="#b48ad6" stroke-width="7.5" fill="none" stroke-linecap="round"/></g><g class="leg right"><path d="M94 86 Q112 98 107 113 Q103 122 112 125" stroke="#8a5fb3" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M94 86 Q112 98 107 113 Q103 122 112 125" stroke="#b48ad6" stroke-width="7.5" fill="none" stroke-linecap="round"/></g>
+         <ellipse cx="70" cy="84" rx="30" ry="11" fill="#b48ad6"/>
+         <ellipse cx="70" cy="54" rx="38" ry="36" fill="#bf96df" stroke="#8a5fb3" stroke-width="2"/>
+         <circle cx="52" cy="30" r="5" fill="#d6b8ee"/><circle cx="88" cy="27" r="4" fill="#d6b8ee"/><circle cx="72" cy="22" r="3" fill="#d6b8ee"/><circle cx="96" cy="44" r="3" fill="#d6b8ee"/>`
+      + face({ y: 58, sep: 15, rx: 11, ry: 13, pr: 6.5, eyeStroke: '#a37fc6', cheekY: 74, cheekSep: 27, cheek: '#f49ac0', smileY: 75, smile: '#7a4fa3' }),
+    homeSvg: () => {
+      const parts = [['M18 134 Q14 80 58 70 Q104 64 124 100 L128 134', '#8f8aa3', 5], ['M40 134 Q42 104 66 100 Q90 100 94 134', '#5f5a72', 4],
+        ['M54 134 L54 121 L80 121 L80 134', '#a8743c', 3.5], ['M54 121 Q67 110 80 121', '#a8743c', 3.5], ['M60 121 L74 121 M67 116 L67 126', '#f2c94c', 3],
+        ['M136 134 L136 108 M136 118 L144 110 M136 114 L128 104', '#f07c8a', 4]];
+      return `<ellipse cx="75" cy="136" rx="72" ry="10" fill="#e9d39a" opacity=".9"/>`
+        + parts.map(([d, c, w]) => `<path class="grow" pathLength="1" d="${d}" stroke="${c}" stroke-width="${w}"/>`).join('');
+    }
+  };
+  const ORDER = ['spider', 'unicorn', 'rhino', 'goldfish', 'octopus', 'lion', 'lab', 'kitten', 'shepherd', 'python', 'gerbil'];
+  const EXTRA = {
+    spider:  { food: '🦗', foodName: 'cricket', toy: '🪀', toyName: 'yo-yo', job: '🦟', jobName: 'bug', homeIcon: '🕸️',
+               jobLine: 'Gotcha, little bug!', jobDesc: 'catches buzzing bugs to spin a web' },
+    unicorn: { food: '🧁', foodName: 'cupcake', toy: '🎈', toyName: 'balloon', job: '⭐', jobName: 'star', homeIcon: '🌈',
+               jobLine: 'Caught a star!', jobDesc: 'catches falling stars to paint a rainbow' },
+    rhino:   { food: '🌿', foodName: 'leafy snack', toy: '⚽', toyName: 'ball', job: '💧', jobName: 'raindrop', homeIcon: '💧',
+               jobLine: 'Splish splash!', jobDesc: 'collects raindrops to fill a pond' },
+    puppy:   { food: '🦴', foodName: 'bone', toy: '🎾', toyName: 'ball', job: '🪵', jobName: 'stick', homeIcon: '🏠',
+               jobLine: 'Found a stick!', jobDesc: 'fetches sticks to build a doghouse' },
+    lion:    { food: '🍖', foodName: 'snack', toy: '🧶', toyName: 'yarn ball', job: '🌟', jobName: 'sunbeam', homeIcon: '☀️',
+               jobLine: 'Warm and sparkly!', jobDesc: 'gathers sunbeams to warm up a sunny spot' },
+    lab:     { food: '🍗', foodName: 'chicken snack', toy: '🥏', toyName: 'flying disc', job: '🧦', jobName: 'sock', homeIcon: '🛏️',
+               jobLine: 'Ooh, a sock!', jobDesc: 'collects socks to make the coziest bed' },
+    kitten:  { food: '🐟', foodName: 'fishy treat', toy: '🪶', toyName: 'feather', job: '📦', jobName: 'box', homeIcon: '📦',
+               jobLine: 'If it fits, I sits!', jobDesc: 'collects boxes to stack a cat tower' },
+    shepherd:{ food: '🥩', foodName: 'meaty treat', toy: '🏈', toyName: 'football', job: '🐾', jobName: 'paw print', homeIcon: '🌲',
+               jobLine: 'I found the trail!', jobDesc: 'follows paw prints to blaze a forest trail' },
+    python:  { food: '🥚', foodName: 'egg', toy: '🪁', toyName: 'kite', job: '🪨', jobName: 'stone', homeIcon: '🪨',
+               jobLine: 'Ssso smooth!', jobDesc: 'collects smooth stones to build a cozy den' },
+    goldfish:{ food: '🦐', foodName: 'shrimp snack', toy: '🏐', toyName: 'beach ball', job: '🐚', jobName: 'seashell', homeIcon: '🏰',
+               jobLine: 'Ooh, a shiny shell!', jobDesc: 'collects seashells to build an underwater castle' },
+    octopus: { food: '🦀', foodName: 'crab snack', toy: '🪀', toyName: 'yo-yo', job: '💎', jobName: 'treasure', homeIcon: '💎',
+               jobLine: 'Ooh, shiny treasure!', jobDesc: 'collects shiny treasures for a secret cave' },
+    gerbil:  { food: '🥜', foodName: 'peanut', toy: '🛞', toyName: 'wheel', job: '🌾', jobName: 'bit of hay', homeIcon: '🕳️',
+               jobLine: 'Hay for my burrow!', jobDesc: 'gathers hay to dig a twisty burrow' }
+  };
+  ORDER.forEach(k => Object.assign(ANIMALS[k], EXTRA[k]));
+  const GOAL = 12;                                         // job items needed to finish the scenery
+  const RATE = { food: .04, energy: .028, fun: .035 };     // points lost per second (about 40–60 minutes from full to empty)
+  const FLOWER_SPOTS = [12, 52, 92, 132, 172, 210];
+  const FLOWERS = ['🌼', '🌷', '🍄', '🌸', '🌱', '🌻'];
+  const KIND_WORDS = [
+    'You are doing great!', 'Mistakes help your brain grow.', 'You can do hard things.', 'I believe in you!',
+    'It’s okay to take a break.', 'You’re a great friend.', 'Every try makes you stronger.', 'Your ideas matter.',
+    'Be proud of how hard you work.', 'It’s okay to ask for help.', 'You make my day brighter!', 'One step at a time.',
+    'You’re braver than you think.', 'Practice makes progress!', 'Deep breath in... and out. Nice!', 'Your brain is amazing.',
+    'Keep going. You’ve got this!', 'Being kind is a superpower.', 'Learning new things is so cool.', 'I’m so glad you’re here.',
+    'You don’t have to be perfect to be awesome.', 'Your hard work shows!', 'Today is a great day to learn.', 'You are one of a kind.'
+  ];
+  const DEFAULT_VALUES = ['Persevere', 'Be Responsible', 'Act With Integrity', 'Be Respectful', 'Be Kind'];
+  const valuesTitle = () => (store.get('valuesTitle', '') || 'Duke Values').trim();
+  const teamName = () => (store.get('teamName', '') || 'Dukes').trim();
+  const valuesList = () => { const v = store.get('valuesList', null); const l = (v == null ? DEFAULT_VALUES.join('\n') : v).split('\n').map(t => t.trim()).filter(Boolean).slice(0, 8); return l.length ? l : DEFAULT_VALUES; };
+  const valueIcon = v => /integr|honest/i.test(v) ? '🧭' : /persever|\bgrit\b|never give/i.test(v) ? '💪' : /respons/i.test(v) ? '📋' : /respect/i.test(v) ? '🤝' : /kind|care/i.test(v) ? '💛' : '⭐';
+  function valueLine(v){
+    const t = teamName();
+    if (/persever/i.test(v)) return pick([`${t} persevere! Keep going.`, 'Struggle means you\u2019re growing. Don\u2019t give up!', 'You\u2019re closer than you think. Persevere!', 'Mistakes are proof you\u2019re trying. Keep going!']);
+    if (/respons/i.test(v)) return pick(['Being responsible means doing your part. You\u2019ve got this!', `Responsible ${t} get it done, one step at a time.`]);
+    if (/integr/i.test(v)) return pick(['Integrity means doing the right thing, even when no one is watching.', 'Your honest best is always enough.']);
+    if (/respect/i.test(v)) return pick(['Respect yourself and others. You matter!', 'Being respectful makes our class a better place.']);
+    if (/kind/i.test(v)) return pick(['Be kind to others, and to yourself too!', 'One kind act can change someone\u2019s whole day.']);
+    return `Remember: I will ${v.charAt(0).toLowerCase() + v.slice(1)}.`;
+  }
+  function addValue(v){ const t = store.get('valueTally', {}) || {}; t[v] = (t[v] || 0) + 1; store.set('valueTally', t); }
+  function tallyHTML(){
+    const t = store.get('valueTally', {}) || {};
+    return valuesList().map(v => `<span title="${v.replace(/"/g, '&quot;')}">${valueIcon(v)} ${v.replace(/&/g, '&amp;').replace(/</g, '&lt;')} ×${t[v] || 0}</span>`).join('');
+  }
+  const PRAISE = ['You got it!', 'Math wizard!', 'Your hard work paid off!', 'Wow, great thinking!', 'Nailed it!', 'Super smart!', 'Yes! That’s right!'];
+  const ENCOURAGE = ['Not quite, but that’s how we learn!', 'Good try! Want a hint?', 'So close! Try again.', 'Mistakes help your brain grow. Try again!'];
 
-  /* ---------- state ---------- */
+  /* ---------- elements (cached: they move into the floating window) ---------- */
   const $ = id => document.getElementById(id);
   const release = $('release'), status = $('status'), root = $('pet-root'), landing = $('landing');
   const picker = $('picker'), preview = $('preview');
   const stage = $('stage'), pet = $('pet'), petSvg = $('pet-svg'), home = $('home');
   const mood = $('mood'), speech = $('speech'), homeLabel = $('home-label'), petName = $('pet-name');
+  const btnFeed = $('btn-feed'), btnPlay = $('btn-play'), btnNap = $('btn-nap');
+  const feedE = $('feed-e'), playE = $('play-e'), napE = $('nap-e'), napLbl = $('nap-lbl'), foodIco = $('food-ico');
+  const meters = {};
+  ['food', 'energy', 'fun'].forEach(n => { const m = $('m-' + n); meters[n] = { m, bar: m.querySelector('i') }; });
+  const envEl = $('env');
   const supportsPiP = 'documentPictureInPicture' in window;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------- saved state ---------- */
   const store = {
     get(k, d){ try { const v = localStorage.getItem('little-friends:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v){ try { localStorage.setItem('little-friends:' + k, JSON.stringify(v)); } catch (e) {} }
   };
-  let current = store.get('animal', 'spider'); if (!ANIMALS[current]) current = 'spider';
-  const progress = Object.assign({ spider: 0, unicorn: 0, rhino: 0, puppy: 0, lion: 0 }, store.get('progress', {}));
-  const A = () => ANIMALS[current];
-
-  let pipWindow = null, running = false, bound = false;
-  let x = 0, y = 0, vx = 1.1, vy = .65, dragging = false, moved = false, sleeping = false;
-  let lastX = 0, lastY = 0, lastTime = 0, raf = 0;
-  let speechTimer = 0, moodTimer = 0, napTimer = 0, happyTimer = 0, jumpTimer = 0;
+  let current = store.get('animal', 'spider'); if (!ORDER.includes(current)) current = 'spider';
+  const S = {}, savedPets = store.get('pets', {}) || {}, oldProgress = store.get('progress', {}) || {};
+  ORDER.forEach(k => {
+    S[k] = Object.assign({ food: 80, energy: 85, fun: 75, built: Math.round((oldProgress[k] || 0) * GOAL), stars: 0 }, savedPets[k] || {});
+  });
+  (function catchUp(){
+    // While you're away pets get a bit hungry and bored, but never drop below 20.
+    const last = store.get('lastSeen', 0); if (!last) return;
+    const away = Math.min(86400, Math.max(0, (Date.now() - last) / 1000));
+    ORDER.forEach(k => ['food', 'energy', 'fun'].forEach(n => {
+      const v = S[k][n]; S[k][n] = Math.max(Math.min(v, 20), v - away * RATE[n] * .5);
+    }));
+  })();
+  const save = () => { store.set('pets', S); store.set('lastSeen', Date.now()); };
+  const A = () => ANIMALS[current], P = () => S[current];
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const pick = list => list[Math.floor(Math.random() * list.length)];
+
+  /* ---------- runtime ---------- */
+  let pipWindow = null, running = false, bound = false;
+  let x = 0, y = 0, dragging = false, moved = false, sleeping = false, facing = 1;
+  let lastX = 0, lastY = 0, lastFrame = 0, lastSecond = 0, lastNeedAt = Date.now(), raf = 0;
+  let busyUntil = 0, moodLockUntil = 0, wanderTarget = null, preferred = null, saveCount = 0;
+  let kindWords = store.get('kindWords', true), nextKindAt = 0;
+  const kindBox = $('kind-words');
+  let items = [], critters = [], flowerCount = -1;
+  let speechTimer = 0, happyTimer = 0, jumpTimer = 0, eatTimer = 0;
 
   // Timers and animation frames run in the window the pet lives in, because the
   // original tab is hidden (and paused) while you visit other tabs.
   const win = () => pipWindow || window;
+  const doc = () => stage.ownerDocument;
   const later = (fn, ms) => win().setTimeout(fn, ms);
   const cancel = id => { try { win().clearTimeout(id); } catch (e) {} };
 
   /* ---------- landing page ---------- */
+  function renderValuesStrip(){
+    const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    $('values-strip').innerHTML = `<b>${esc(valuesTitle())}:</b> I will... ` + valuesList().map(v => `<span>${valueIcon(v)} ${esc(v)}</span>`).join('');
+  }
   function renderPicker(){
     picker.innerHTML = ORDER.map(k => `<button class="choice" role="radio" data-animal="${k}" aria-checked="${k === current}" tabindex="${k === current ? 0 : -1}">
       <svg viewBox="0 0 140 140" aria-hidden="true">${ANIMALS[k].svg}</svg>${ANIMALS[k].label}</button>`).join('');
   }
   function renderLanding(){
     const a = A();
+    renderValuesStrip();
     $('title').textContent = a.name;
     $('lead').textContent = a.blurb;
+    $('how').innerHTML = `<b>Stuck or off track?</b> Tap <b>🧗 Stuck?</b> and ${a.name} will help you reset: name the feeling, take a breath, pick a strategy, and choose one tiny next step. <b>Focus</b> starts a timer, and ${a.name} builds while you work.<br><br><b>How to care for ${a.name}:</b> feed, play and let them nap when the meters get low. A happy pet does its job: ${a.name} ${a.jobDesc}. Tap a ${a.jobName} to send them after it. As the home grows, flowers and visitors move in. Tap <b>🧮 Math</b> to practice (right answers help build the home!) or get step-by-step help with a problem.`;
     preview.innerHTML = `<svg viewBox="0 0 140 140">${a.svg}</svg>`;
     document.body.style.setProperty('--accent', a.accent[0]);
     document.body.style.setProperty('--accent-dark', a.accent[1]);
@@ -309,9 +823,10 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
   }
   function choose(k){
     if (!ANIMALS[k] || k === current) return;
+    if (running) { wake(); clearItems(); }
     current = k; store.set('animal', k);
     renderLanding(); renderPet();
-    if (running) { wake(); say(`Hi! I’m ${A().name}!`); }
+    if (running) { wanderTarget = null; say(`Hi! I’m ${A().name}!`); }
   }
   picker.addEventListener('click', e => { const b = e.target.closest('.choice'); if (b) choose(b.dataset.animal); });
   picker.addEventListener('keydown', e => {
@@ -322,98 +837,882 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     choose(next); picker.querySelector(`[data-animal="${next}"]`).focus();
   });
 
-  /* ---------- the pet ---------- */
+  /* ---------- drawing the pet world ---------- */
   function renderPet(){
     const a = A();
-    petSvg.innerHTML = a.svg;
+    petSvg.innerHTML = `<g class="flip">${a.svg}</g>`;
     home.innerHTML = a.homeSvg();
     home.setAttribute('class', 'home ' + a.homePos);
     petName.textContent = a.name;
     pet.setAttribute('aria-label', `Pet ${a.name}`);
     pet.style.setProperty('--swing', a.swing);
+    pet.classList.toggle('slither', !!a.slither); pet.classList.toggle('swim', !!a.swim);
+    envEl.innerHTML = a.env || '';
+    root.style.setProperty('--accent', a.accent[0]);
     root.style.setProperty('--bg1', a.bg[0]); root.style.setProperty('--bg2', a.bg[1]); root.style.setProperty('--bg3', a.bg[2]);
-    pet.classList.remove('walk', 'happy', 'jump');
-    updateHome(true);
+    pet.classList.remove('walk', 'happy', 'jump', 'eat');
+    feedE.textContent = a.food; playE.textContent = a.toy; foodIco.textContent = a.food;
+    btnFeed.title = `Give ${a.name} a ${a.foodName}`; btnPlay.title = `Toss the ${a.toyName}`;
+    flowerCount = -1; renderEcosystem(); updateHome(true); renderNeeds();
+    if (typeof renderFocus === 'function' && focus) renderFocus();
   }
-  function updateHome(instant){
-    const p = progress[current], grows = home.querySelectorAll('.grow'), n = grows.length;
+  function renderNeeds(){
+    const p = P();
+    for (const n in meters) {
+      const { m, bar } = meters[n];
+      bar.style.width = p[n].toFixed(0) + '%';
+      m.classList.toggle('low', p[n] < 25); m.classList.toggle('mid', p[n] >= 25 && p[n] < 50);
+      m.title = `${n === 'fun' ? 'Fun' : n === 'food' ? 'Food' : 'Energy'}: ${Math.round(p[n])}%`;
+    }
+    napE.textContent = sleeping ? '☀️' : '💤'; napLbl.textContent = sleeping ? 'Wake' : 'Nap';
+    if (Date.now() > moodLockUntil) mood.textContent = baseMood();
+  }
+  function baseMood(){
+    const p = P();
+    if (sleeping) return 'sleeping';
+    if (focus && focus.kind === 'focus') return 'focused';
+    if (p.food < 25) return 'hungry';
+    if (p.energy < 20) return 'tired';
+    if (p.fun < 25) return 'bored';
+    return (p.food + p.energy + p.fun) / 3 > 75 ? 'happy' : 'curious';
+  }
+  function setMoodFor(v, ms){ mood.textContent = v; moodLockUntil = Date.now() + ms; }
+  function updateHome(instant, extra = 0){
+    const a = A(), p = P(), frac = Math.min(1, (p.built + extra) / GOAL);
+    const grows = home.querySelectorAll('.grow'), n = grows.length;
     grows.forEach((el, i) => {
       if (instant) el.style.transition = 'none';
-      el.style.strokeDashoffset = String(1 - Math.max(0, Math.min(1, p * n - i)));
+      el.style.strokeDashoffset = String(1 - clamp(frac * n - i, 0, 1));
       if (instant) { el.getBoundingClientRect(); el.style.transition = ''; }
     });
-    const fill = home.querySelector('.sun-fill'); if (fill) fill.setAttribute('r', (Math.min(1, p * n) * 17).toFixed(1));
-    homeLabel.textContent = `${A().home}: ${p < .2 ? STAGES[0] : p < .55 ? STAGES[1] : p < 1 ? STAGES[2] : STAGES[3]}`;
+    const fill = home.querySelector('.sun-fill'); if (fill) fill.setAttribute('r', (Math.min(1, frac * n) * 17).toFixed(1));
+    homeLabel.textContent = `${a.homeIcon} ${p.built >= GOAL ? '✓ ★' + p.stars : p.built + '/' + GOAL}`;
+    homeLabel.title = p.built >= GOAL ? `${a.home} finished! Bonus ${a.jobName}s collected: ${p.stars}` : `${a.home}: ${p.built} of ${GOAL} ${a.jobName}s`;
   }
-  function grow(amount){
-    const before = progress[current];
-    progress[current] = Math.min(1, before + amount);
-    store.set('progress', progress); updateHome();
-    if (before < 1 && progress[current] >= 1) later(() => say(`My ${A().home} is finished!`), 900);
+  function renderEcosystem(){
+    const p = P();
+    const want = Math.min(FLOWER_SPOTS.length, Math.floor(p.built / 2));
+    if (want !== flowerCount) {
+      stage.querySelectorAll('.flower').forEach(f => { if (+f.dataset.i >= want || f.textContent !== (A().flowers || FLOWERS)[+f.dataset.i]) f.remove(); });
+      for (let i = 0; i < want; i++) {
+        if (stage.querySelector(`.flower[data-i="${i}"]`)) continue;
+        const f = doc().createElement('span');
+        f.className = 'flower'; f.dataset.i = i; f.textContent = (A().flowers || FLOWERS)[i]; f.style.left = FLOWER_SPOTS[i] + 'px';
+        stage.appendChild(f);
+      }
+      flowerCount = want;
+    }
+    const kinds = [];
+    const cr = A().critters || ['🦋', '🐝'];
+    if (p.built >= GOAL / 2) kinds.push(cr[0]);
+    if (p.built >= GOAL) kinds.push(cr[1]);
+    critters = critters.filter(c => { if (kinds.includes(c.kind)) return true; c.el.remove(); return false; });
+    kinds.forEach(k => {
+      if (critters.some(c => c.kind === k)) return;
+      const el = doc().createElement('span'); el.className = 'critter'; el.textContent = k; stage.appendChild(el);
+      critters.push({ kind: k, el, x: 40 + Math.random() * 200, base: 110 + Math.random() * 140, t: Math.random() * 6,
+                      vx: (Math.random() < .5 ? -1 : 1) * (16 + Math.random() * 14) });
+    });
   }
-  function say(message){
+
+  /* ---------- speech ---------- */
+  function say(message, ms = 1900, kind = false){
     cancel(speechTimer);
     if (!message) { speech.classList.remove('show'); return; }
-    speech.textContent = message; speech.classList.add('show');
-    speechTimer = later(() => speech.classList.remove('show'), 1700);
+    speech.textContent = message; speech.classList.add('show'); speech.classList.toggle('kind', kind);
+    positionSpeech();
+    speechTimer = later(() => speech.classList.remove('show'), ms);
   }
-  function setMood(v){ mood.textContent = v; }
-  function setMoodFor(v, ms){ setMood(v); cancel(moodTimer); moodTimer = later(() => { if (!sleeping) setMood('curious'); }, ms); }
+  function sayKind(){
+    const mine = myWords(), jar = store.get('proud', []) || [], r = Math.random();
+    let line;
+    if (r < .25) line = valueLine(pick(valuesList()));
+    else if (jar.length && r < .4) line = `I remember you were proud of: “${pick(jar).text}” Awesome!`;
+    else if (mine.length && r < .7) line = pick(mine);
+    else line = pick(KIND_WORDS);
+    say(line, 4600, true); nextKindAt = Date.now() + 120000 + Math.random() * 120000;
+  }
+  function myWords(){ return String(store.get('myWords', '') || '').split('\n').map(t => t.trim()).filter(Boolean).slice(0, 12); }
+  function positionSpeech(){
+    if (!speech.classList.contains('show')) return;
+    const b = bounds(), w = speech.offsetWidth || 100;
+    speech.style.left = clamp(x + 58, w / 2 + 6, b.w - w / 2 - 6) + 'px';
+    if (y < 96) { speech.style.top = (y + 112) + 'px'; speech.style.transform = 'translate(-50%,0)'; }
+    else { speech.style.top = (y + 6) + 'px'; speech.style.transform = 'translate(-50%,-100%)'; }
+  }
+
+  /* ---------- movement ---------- */
   function bounds(){ return { w: stage.clientWidth, h: stage.clientHeight }; }
+  function petBounds(b){ return { minX: 6, maxX: Math.max(6, b.w - 122), minY: 58, maxY: Math.max(58, b.h - 170) }; }
   function place(){
-    const b = bounds();
-    x = Math.max(8, Math.min(b.w - 124, x)); y = Math.max(55, Math.min(b.h - 125, y));
+    const pb = petBounds(bounds());
+    x = clamp(x, pb.minX, pb.maxX); y = clamp(y, pb.minY, pb.maxY);
     pet.style.left = x + 'px'; pet.style.top = y + 'px';
+    positionSpeech();
   }
-  function sparkle(){
-    const s = stage.ownerDocument.createElement('span');
+  function setFacing(f){ if (f !== facing) { facing = f; pet.classList.toggle('face-left', f < 0); } }
+  function randomSpot(b){ const pb = petBounds(b); return { x: pb.minX + Math.random() * (pb.maxX - pb.minX), y: pb.minY + Math.random() * (pb.maxY - pb.minY) }; }
+  function sparkle(px = x + 45, py = y + 12){
+    const s = doc().createElement('span');
     s.className = 'sparkle'; s.textContent = pick(current === 'unicorn' ? ['✦', '✧', '★'] : ['✦', '♡', '✧']);
-    s.style.left = (x + 45) + 'px'; s.style.top = (y + 12) + 'px';
+    s.style.left = px + 'px'; s.style.top = py + 'px';
     stage.appendChild(s); later(() => s.remove(), 750);
   }
-  function wake(){ sleeping = false; cancel(napTimer); pet.classList.remove('sleep'); setMood('curious'); }
-  function nap(){
-    sleeping = true; pet.classList.remove('walk', 'happy'); pet.classList.add('sleep');
-    setMood('sleepy'); say(A().nap);
-    cancel(napTimer); napTimer = later(wake, 2600);
+  function homeSparkle(b){
+    const r = home.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    if (!r.width) return;
+    sparkle(r.left - sr.left + 15 + Math.random() * (r.width - 30), r.top - sr.top + 20 + Math.random() * (r.height - 40));
+  }
+  function celebrate(){
+    const b = bounds();
+    for (let i = 0; i < 14; i++) later(() => sparkle(20 + Math.random() * (b.w - 40), 80 + Math.random() * (b.h - 180)), i * 70);
+  }
+
+  /* ---------- items in the world: food, toys and job things ---------- */
+  function addItem(kind, emoji, x0, y0, extra = {}){
+    const el = doc().createElement('span');
+    el.className = 'item ' + kind; el.textContent = emoji;
+    const it = Object.assign({ kind, el, x: x0, y: y0, vx: 0, vy: 0, born: Date.now(), settled: false }, extra);
+    stage.appendChild(el); items.push(it); drawItem(it);
+    return it;
+  }
+  function drawItem(it){ it.el.style.left = (it.x - 14) + 'px'; it.el.style.top = (it.y - 14) + 'px'; }
+  function removeItem(it, pop = true){
+    items = items.filter(i => i !== it);
+    if (preferred === it) preferred = null;
+    if (pop) { it.el.classList.add('pop'); later(() => it.el.remove(), 360); } else it.el.remove();
+  }
+  function clearItems(){ items.slice().forEach(i => removeItem(i, false)); preferred = null; }
+  function spawnJob(){
+    const b = bounds(), a = A();
+    const it = addItem('job', a.job, 30 + Math.random() * (b.w - 60), 110 + Math.random() * Math.max(40, b.h - 230));
+    if (current === 'spider') Object.assign(it, { drift: true, baseY: it.y, t: Math.random() * 6, vx: (Math.random() < .5 ? -1 : 1) * (22 + Math.random() * 18) });
+    else if (current === 'unicorn') Object.assign(it, { fallTo: it.y, y: 66, vy: 32 });
+    else if (current === 'rhino') Object.assign(it, { fallTo: it.y, y: 66, vy: 110 });
+    drawItem(it);
+  }
+  function updateItems(dt, b){
+    const floor = b.h - 80, now = Date.now();
+    for (const it of items) {
+      if (it.kind === 'food' || it.kind === 'toy') {
+        if (it.settled) continue;
+        it.vy += 600 * dt; it.x += it.vx * dt; it.y += it.vy * dt;
+        if (it.x < 18) { it.x = 18; it.vx = Math.abs(it.vx) * .8; }
+        if (it.x > b.w - 18) { it.x = b.w - 18; it.vx = -Math.abs(it.vx) * .8; }
+        const ground = it.ground != null ? it.ground : floor;
+        if (it.y >= ground) {
+          it.y = ground;
+          if (Math.abs(it.vy) < 70) { it.vy = 0; it.vx *= Math.pow(.15, dt); if (Math.abs(it.vx) < 6) it.settled = true; }
+          else { it.vy *= -.55; it.vx *= .85; }
+        }
+      } else if (it.drift) {
+        it.t += dt; it.x += it.vx * dt;
+        if (it.x < 20) it.vx = Math.abs(it.vx); else if (it.x > b.w - 20) it.vx = -Math.abs(it.vx);
+        it.y = it.baseY + Math.sin(it.t * 2.4) * 16;
+      } else if (it.fallTo != null && it.y < it.fallTo) {
+        it.y = Math.min(it.fallTo, it.y + it.vy * dt);
+      }
+      if (it.kind === 'job' && now - it.born > 35000) { removeItem(it); continue; }
+      drawItem(it);
+    }
+  }
+  function updateCritters(dt, b){
+    for (const c of critters) {
+      c.t += dt; c.x += c.vx * dt;
+      if (c.x < -30) c.x = b.w + 20; else if (c.x > b.w + 30) c.x = -20;
+      const cy = c.base + Math.sin(c.t * 1.7) * 22;
+      c.el.style.transform = `translate(${c.x.toFixed(1)}px, ${cy.toFixed(1)}px) scaleX(${c.vx < 0 ? 1 : -1})`;
+    }
+  }
+  function canGoFor(it){
+    const p = P();
+    if (it.kind === 'food') return p.food < 95;
+    if (it.kind === 'toy') return p.energy >= 12;
+    return p.food >= 20 && p.energy >= 15;
+  }
+  function chooseTarget(){
+    if (preferred && items.includes(preferred) && canGoFor(preferred)) return preferred;
+    const p = P(), cx = x + 58, cy = y + 80;
+    const rank = it => it.kind === 'food' ? (p.food < 60 ? 0 : 2) : it.kind === 'toy' ? 1 : 3;
+    const dist = it => Math.hypot(it.x - cx, it.y - cy);
+    const options = items.filter(canGoFor).sort((a, b) => rank(a) - rank(b) || dist(a) - dist(b));
+    return options[0] || null;
+  }
+  function arrive(it){
+    const a = A(), p = P(), now = Date.now();
+    if (it.kind === 'food') {
+      removeItem(it);
+      p.food = clamp(p.food + 35, 0, 100); p.fun = clamp(p.fun + 3, 0, 100);
+      pet.classList.add('eat'); busyUntil = now + 1000;
+      cancel(eatTimer); eatTimer = later(() => pet.classList.remove('eat'), 1000);
+      setMoodFor('munching', 1500); say(pick([`Yum, a ${a.foodName}!`, 'Nom nom nom!', 'Delicious!']));
+    } else if (it.kind === 'toy') {
+      removeItem(it);
+      p.fun = clamp(p.fun + 22, 0, 100); p.energy = clamp(p.energy - 6, 0, 100);
+      happy(); busyUntil = now + 900;
+      setMoodFor('playful', 2000); say(pick(['Got it!', 'Again! Again!', 'So fun!']));
+    } else {
+      removeItem(it);
+      p.stars++; p.energy = clamp(p.energy - 3, 0, 100); p.food = clamp(p.food - 2, 0, 100); p.fun = clamp(p.fun + 2, 0, 100);
+      sparkle(); busyUntil = now + 500;
+      if (!addBuild()) { setMoodFor('busy', 1500); say(p.stars > p.built ? pick([a.jobLine, `Bonus ${a.jobName}!`]) : a.jobLine); }
+    }
+    renderNeeds(); save();
+  }
+  // Adds one piece to the home (or a bonus star once it's done). Returns true if the home just got finished.
+  function addBuild(){
+    const a = A(), p = P();
+    let finished = false;
+    if (p.built < GOAL) {
+      p.built++;
+      if (p.built === GOAL) { finished = true; setMoodFor('proud', 4000); say(`My ${a.home} is finished!`); celebrate(); }
+    }
+    updateHome(); renderEcosystem(); save();
+    return finished;
+  }
+
+  /* ---------- actions ---------- */
+  function happy(){
+    pet.classList.remove('walk'); pet.classList.add('happy');
+    cancel(happyTimer); happyTimer = later(() => pet.classList.remove('happy'), 1000);
   }
   function petIt(){
+    if (sleeping) { wake('Huh? Oh, hi!'); return; }
+    if (focusing()) { say(pick(['Shh... we’re focusing. You’ve got this!', 'Keep going, I’m knitting!', 'Back to your task, friend!']), 2600, true); return; }
+    happy(); sparkle(); setMoodFor('happy', 2500);
+    if (kindWords && Math.random() < .35) sayKind(); else say(pick(A().pet));
+    P().fun = clamp(P().fun + 6, 0, 100); renderNeeds();
+  }
+  function feed(){
+    if (!running) return;
+    if (focusing()) { say('Let’s eat after we focus!'); return; }
+    const a = A(), p = P();
     if (sleeping) wake();
-    pet.classList.remove('walk'); pet.classList.add('happy');
-    setMoodFor('happy', 2500); say(pick(A().pet)); sparkle();
-    cancel(happyTimer); happyTimer = later(() => pet.classList.remove('happy'), 1000);
-    grow(.025);
+    if (items.some(i => i.kind === 'food')) { say('Coming!'); return; }
+    if (p.food >= 95) { say('I’m full!'); return; }
+    const b = bounds();
+    addItem('food', a.food, 40 + Math.random() * (b.w - 80), 70, { ground: 170 + Math.random() * Math.max(20, b.h - 260) });
+  }
+  function play(){
+    if (!running) return;
+    if (focusing()) { say('Let’s play after we focus!'); return; }
+    const a = A();
+    if (sleeping) wake();
+    if (P().energy < 12) { say('Too sleepy to play...'); return; }
+    if (items.some(i => i.kind === 'toy')) return;
+    const b = bounds();
+    addItem('toy', a.toy, b.w / 2, 90, { vx: (Math.random() < .5 ? -1 : 1) * (120 + Math.random() * 120), vy: -80 });
+    say(`Ooh, my ${a.toyName}!`);
+  }
+  function nap(){
+    if (sleeping) return;
+    sleeping = true; preferred = null; wanderTarget = null;
+    pet.classList.remove('walk', 'happy', 'eat'); pet.classList.add('sleep');
+    stage.classList.add('night'); say(A().nap); renderNeeds();
+  }
+  function wake(message){
+    if (!sleeping) return;
+    sleeping = false; pet.classList.remove('sleep'); stage.classList.remove('night');
+    busyUntil = Date.now() + 600; if (message) say(message); renderNeeds();
   }
   function jump(){
-    if (dragging) return;
-    if (sleeping) wake();
-    const b = bounds();
-    x = Math.random() * (b.w - 135) + 8; y = Math.random() * (b.h - 180) + 70; place();
+    if (dragging || sleeping) return;
+    const b = bounds(), s = randomSpot(b);
+    x = s.x; y = s.y; place();
     pet.classList.add('jump'); setMoodFor('bouncy', 2000); say(A().jump);
     cancel(jumpTimer); jumpTimer = later(() => pet.classList.remove('jump'), 650);
-    grow(.04);
+    P().energy = clamp(P().energy - 1, 0, 100);
+  }
+  function chatter(){
+    const a = A(), p = P();
+    if (p.food < 25) say(pick(['My tummy is rumbling...', `Can I have a ${a.foodName}?`, 'Too hungry to work...']));
+    else if (p.energy < 20) say(pick(['Yawwwn...', 'I could use a nap.']));
+    else if (p.fun < 25) say(pick([`Wanna play with my ${a.toyName}?`, 'I’m bored...']));
+    else say(pick(a.idle));
+  }
+
+  /* ---------- main loop ---------- */
+  function everySecond(t){
+    if (focus) updateFocus(t);
+    if (focusing()) { lastNeedAt = t; renderNeeds(); return; }
+    const p = P(), sec = Math.min(600, Math.max(0, (t - lastNeedAt) / 1000)); lastNeedAt = t;
+    p.food = clamp(p.food - RATE.food * sec * (sleeping ? .5 : 1), 0, 100);
+    p.fun = clamp(p.fun - RATE.fun * sec * (sleeping ? .3 : 1), 0, 100);
+    p.energy = clamp(p.energy + (sleeping ? 1.6 : -RATE.energy) * sec, 0, 100);
+    if (sleeping && p.energy >= 100) wake('I feel great!');
+    else if (!sleeping && !dragging && p.energy < 8) nap();
+    if (items.filter(i => i.kind === 'job').length < 2 && Math.random() < .035) spawnJob();
+    if (kindWords && !sleeping && !dragging && t > nextKindAt && mathPanel.hidden) sayKind();
+    else if (!sleeping && !dragging && t > busyUntil) {
+      const r = Math.random();
+      if (r < .045) chatter();
+      else if (r < .055 && !reduced && p.fun > 60 && p.energy > 40 && !chooseTarget()) jump();
+    }
+    renderNeeds();
+    if (++saveCount % 5 === 0) save();
   }
   function tick(now){
     if (!running) return;
-    const b = bounds();
-    if (!dragging && !sleeping && !reduced) {
-      x += vx; y += vy;
-      if (x < 4) vx = Math.abs(vx); else if (x > b.w - 124) vx = -Math.abs(vx);
-      if (y < 58) vy = Math.abs(vy); else if (y > b.h - 132) vy = -Math.abs(vy);
-    }
-    if (!dragging) place();
-    pet.classList.toggle('walk', !dragging && !sleeping && !reduced && Math.floor(now / 500) % 2 === 0);
-    if (now - lastTime > 1000) {
-      lastTime = now;
-      if (!dragging && !sleeping) {
-        const r = Math.random();
-        if (r < .018) jump(); else if (r < .036) nap(); else if (r < .06) say(pick(A().idle));
+    const dt = lastFrame ? Math.min(.05, (now - lastFrame) / 1000) : .016; lastFrame = now;
+    const b = bounds(), t = Date.now();
+    updateItems(dt, b); updateCritters(dt, b);
+    let moving = false;
+    if (focusing()) {
+      if (!dragging) {
+        const pb = petBounds(b), tx = clamp(b.w - 250, pb.minX, pb.maxX), ty = A().homePos === 'ground' ? pb.maxY : pb.minY + 60;
+        const dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy), step = 80 * dt;
+        if (d <= Math.max(step, 2)) { x = tx; y = ty; pet.classList.add('knit'); setFacing(1); if (Math.random() < dt * .5) homeSparkle(b); }
+        else { x += dx / d * step; y += dy / d * step; moving = true; pet.classList.remove('knit'); if (Math.abs(dx) > 4) setFacing(dx < 0 ? -1 : 1); }
+      }
+    } else if (!dragging && !sleeping && t > busyUntil) {
+      const target = chooseTarget(), pb = petBounds(b);
+      let tx, ty, speed;
+      if (target) { tx = target.x - 58; ty = target.y - 80; speed = 125; wanderTarget = null; }
+      else { if (!wanderTarget) wanderTarget = randomSpot(b); tx = wanderTarget.x; ty = wanderTarget.y; speed = 48; }
+      if (P().energy < 20) speed *= .55;
+      tx = clamp(tx, pb.minX, pb.maxX); ty = clamp(ty, pb.minY, pb.maxY);
+      const dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy), step = speed * dt;
+      if (d <= Math.max(step, 3)) {
+        x = tx; y = ty;
+        if (target) arrive(target);
+        else { wanderTarget = null; busyUntil = t + 800 + Math.random() * 2400; }
+      } else {
+        x += dx / d * step; y += dy / d * step; moving = true;
+        if (Math.abs(dx) > 4) setFacing(dx < 0 ? -1 : 1);
       }
     }
+    if (!focusing()) pet.classList.remove('knit');
+    if (!dragging) place();
+    pet.classList.toggle('walk', moving && !reduced);
+    if (t - lastSecond >= 1000) { lastSecond = t; everySecond(t); }
     raf = win().requestAnimationFrame(tick);
   }
+
+  /* ---------- math: step-by-step explanations ---------- */
+  const fmt = n => n.toLocaleString('en-US');
+  const PLACES = ['ones', 'tens', 'hundreds', 'thousands', 'ten-thousands', 'hundred-thousands', 'millions'];
+  const placeParts = n => String(n).split('').reverse().map((c, i) => +c * 10 ** i);   // index 0 = ones
+  const showParts = n => placeParts(n).reverse().filter(v => v).map(fmt).join(' + ') || '0';
+  const upTo = (start, k) => Array.from({ length: k }, (_, i) => start + i + 1).join(', ');
+  const skip = (step, k) => Array.from({ length: k }, (_, i) => step * (i + 1)).join(', ');
+
+  function explainAdd(a, b){
+    const s = a + b, steps = [];
+    if (b === 0 || a === 0) return { answer: s, steps: ['Adding 0 keeps the number the same.', `${fmt(a)} + ${fmt(b)} = ${fmt(s)}`] };
+    if (a < 10 && b < 10) {
+      const big = Math.max(a, b), small = Math.min(a, b);
+      if (s > 10) {
+        const need = 10 - big;
+        steps.push(`Make a ten! ${big} needs ${need} more to make 10.`, `Take ${need} from ${small}. That leaves ${small - need}.`, `10 + ${small - need} = ${s}`);
+      } else steps.push(`Start at ${big} and count up ${small}: ${upTo(big, small)}.`);
+      steps.push(`So ${a} + ${b} = ${s}`);
+      return { answer: s, steps };
+    }
+    const pa = placeParts(a), pb = placeParts(b), sums = [];
+    steps.push(`Split each number by place value: ${fmt(a)} = ${showParts(a)}, and ${fmt(b)} = ${showParts(b)}.`);
+    for (let i = Math.max(pa.length, pb.length) - 1; i >= 0; i--) {
+      const x = pa[i] || 0, y = pb[i] || 0;
+      if (!x && !y) continue;
+      sums.push(x + y); steps.push(`Add the ${PLACES[i]}: ${fmt(x)} + ${fmt(y)} = ${fmt(x + y)}`);
+    }
+    steps.push(`Put them together: ${sums.map(fmt).join(' + ')} = ${fmt(s)}`);
+    return { answer: s, steps };
+  }
+  function explainSub(a, b){
+    if (a < b) {
+      const r = explainSub(b, a);
+      return { answer: a - b, steps: [`${fmt(b)} is bigger than ${fmt(a)}, so the answer goes below zero.`, `First find ${fmt(b)} − ${fmt(a)}:`, ...r.steps.slice(0, -1), `So ${fmt(a)} − ${fmt(b)} = −${fmt(b - a)}`] };
+    }
+    const d = a - b, steps = [];
+    if (b === 0) return { answer: a, steps: ['Taking away 0 leaves the number the same.', `${fmt(a)} − 0 = ${fmt(a)}`] };
+    if (a <= 20) return { answer: d, steps: [`Think addition: ${b} + ? = ${a}`, `${b} + ${d} = ${a}`, `So ${a} − ${b} = ${d}`] };
+    steps.push(`Count up from ${fmt(b)} to ${fmt(a)} using friendly jumps.`);
+    let cur = b; const jumps = [];
+    for (let p = 10; p <= a; p *= 10) {
+      if (cur % p === 0) continue;
+      const nx = Math.ceil(cur / p) * p;
+      if (nx <= a) { jumps.push(nx - cur); steps.push(`${fmt(cur)} → ${fmt(nx)}: jump ${fmt(nx - cur)}`); cur = nx; }
+    }
+    for (let p = 10 ** (String(a).length - 1); p >= 1; p /= 10) {
+      const k = Math.floor((a - cur) / p);
+      if (k > 0) { jumps.push(k * p); steps.push(`${fmt(cur)} → ${fmt(cur + k * p)}: jump ${fmt(k * p)}`); cur += k * p; }
+    }
+    if (jumps.length > 1) steps.push(`Add up the jumps: ${jumps.map(fmt).join(' + ')} = ${fmt(d)}`);
+    steps.push(`So ${fmt(a)} − ${fmt(b)} = ${fmt(d)}`);
+    return { answer: d, steps };
+  }
+  function explainMul(a, b){
+    const s = a * b, big = Math.max(a, b), small = Math.min(a, b), steps = [];
+    if (small === 0) return { answer: 0, steps: ['Anything times 0 is 0.', `${fmt(a)} × ${fmt(b)} = 0`] };
+    if (small === 1) return { answer: s, steps: ['Anything times 1 stays the same.', `${fmt(a)} × ${fmt(b)} = ${fmt(s)}`] };
+    if (big <= 12) {
+      if (small === 10 || big === 10) steps.push(`Times 10: put a zero on the end. ${small === 10 ? big : small} → ${s}`);
+      else if (small === 2) steps.push(`Times 2 means double it: ${big} + ${big} = ${s}`);
+      else if (small <= 5) steps.push(`Count by ${big}s, ${small} times: ${skip(big, small)}`);
+      else if (big === 9 || small === 9) { const o = big === 9 ? small : big; steps.push(`The 9s trick: 10 × ${o} = ${10 * o}.`, `Then take away one ${o}: ${10 * o} − ${o} = ${s}`); }
+      else steps.push(`Break ${small} into 5 + ${small - 5}.`, `${big} × 5 = ${big * 5}`, `${big} × ${small - 5} = ${big * (small - 5)}`, `Add them: ${big * 5} + ${big * (small - 5)} = ${s}`);
+      steps.push(`So ${a} × ${b} = ${s}`);
+      return { answer: s, steps };
+    }
+    const keep = small < 10 ? small : big, split = small < 10 ? big : small;
+    const parts = placeParts(split).reverse().filter(v => v);
+    if (parts.length === 1) {
+      const lead = +String(split).replace(/0+$/, ''), zeros = String(split).length - String(lead).length;
+      steps.push(`Think ${lead} × ${fmt(keep)} = ${fmt(lead * keep)}.`, `Then add ${zeros} zero${zeros > 1 ? 's' : ''} on the end.`, `So ${fmt(a)} × ${fmt(b)} = ${fmt(s)}`);
+      return { answer: s, steps };
+    }
+    steps.push(`Break ${fmt(split)} into ${parts.map(fmt).join(' + ')}.`);
+    const prods = parts.map(p => p * keep);
+    parts.forEach((p, i) => steps.push(`${fmt(p)} × ${fmt(keep)} = ${fmt(prods[i])}`));
+    steps.push(`Add them up: ${prods.map(fmt).join(' + ')} = ${fmt(s)}`);
+    return { answer: s, steps };
+  }
+  function explainDiv(a, b){
+    if (b === 0) return { answer: null, steps: ['We can’t divide by 0. There’s no way to share things into zero groups!'] };
+    const q = Math.floor(a / b), r = a % b, steps = [];
+    if (a === 0) return { answer: 0, remainder: 0, steps: ['If there’s nothing to share, everyone gets 0.', `0 ÷ ${fmt(b)} = 0`] };
+    if (b === 1) return { answer: a, remainder: 0, steps: ['Sharing into 1 group means the group gets everything.', `${fmt(a)} ÷ 1 = ${fmt(a)}`] };
+    if (q <= 12 && b <= 12) {
+      steps.push(`Think multiplication: ${b} × ? = ${a}${r ? ' (or as close as you can get without going over)' : ''}`, `${b} × ${q} = ${b * q}`);
+      if (r) steps.push(`${a} − ${b * q} = ${r} left over.`);
+    } else {
+      steps.push(`Take away big groups of ${fmt(b)} until you can’t anymore.`);
+      let rem = a; const chunks = [];
+      while (rem >= b) {
+        let p = 1; while (b * p * 10 <= rem) p *= 10;
+        const m = Math.floor(rem / (b * p)) * p;
+        chunks.push(m); steps.push(`${fmt(b)} × ${fmt(m)} = ${fmt(b * m)}. Then ${fmt(rem)} − ${fmt(b * m)} = ${fmt(rem - b * m)} left.`);
+        rem -= b * m;
+      }
+      if (chunks.length > 1) steps.push(`Add up the groups: ${chunks.map(fmt).join(' + ')} = ${fmt(q)}`);
+    }
+    steps.push(r ? `So ${fmt(a)} ÷ ${fmt(b)} = ${fmt(q)} with ${fmt(r)} left over (remainder ${fmt(r)}).` : `So ${fmt(a)} ÷ ${fmt(b)} = ${fmt(q)}`);
+    return { answer: q, remainder: r, steps };
+  }
+  const EXPLAIN = { '+': explainAdd, '−': explainSub, '×': explainMul, '÷': explainDiv };
+  function parseProblem(text){
+    const t = text.toLowerCase().replace(/,/g, '')
+      .replace(/(\d)\s*x\s*(\d)/g, '$1*$2')
+      .replace(/divided by|÷|\//g, '/').replace(/times|multiplied by|×|\*/g, '*')
+      .replace(/plus|\+/g, '+').replace(/minus|take away|[−–—-]/g, '-')
+      .replace(/[^0-9+\-*/]/g, '');
+    const m = t.match(/^(\d{1,6})([+\-*/])(\d{1,6})$/);
+    if (!m) return null;
+    return { a: +m[1], op: { '+': '+', '-': '−', '*': '×', '/': '÷' }[m[2]], b: +m[3] };
+  }
+
+  /* ---------- math: practice ---------- */
+  const mathPanel = $('math'), paneP = $('pane-practice'), paneH = $('pane-help');
+  const opsBox = $('ops'), lvlsBox = $('lvls'), problemEl = $('problem'), answerEl = $('answer'), mathMsg = $('math-msg');
+  const pSteps = $('p-steps'), hSteps = $('h-steps'), streakEl = $('streak'), qEl = $('q');
+  const LEVELS = ['Easy', 'Medium', 'Hard'];
+  const mathPrefs = Object.assign({ op: '+', lvl: 0, best: 0 }, store.get('math', {}));
+  let prob = null, tries = 0, shown = false, streak = 0, solved = false;
+  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+
+  function makeProblem(op, lvl){
+    let a, b;
+    if (op === '+') [a, b] = lvl === 0 ? [rnd(1, 10), rnd(1, 10)] : lvl === 1 ? [rnd(10, 99), rnd(10, 99)] : [rnd(100, 999), rnd(100, 999)];
+    else if (op === '−') { a = lvl === 0 ? rnd(5, 20) : lvl === 1 ? rnd(30, 99) : rnd(200, 999); b = lvl === 0 ? rnd(0, a) : lvl === 1 ? rnd(10, a - 5) : rnd(100, a - 20); }
+    else if (op === '×') [a, b] = lvl === 0 ? [rnd(0, 5), rnd(1, 5)] : lvl === 1 ? [rnd(2, 10), rnd(2, 10)] : [rnd(12, 99), rnd(2, 9)];
+    else { b = lvl === 0 ? rnd(1, 5) : lvl === 1 ? rnd(2, 10) : rnd(2, 9); const q = lvl === 0 ? rnd(1, 5) : lvl === 1 ? rnd(2, 10) : rnd(11, 99); a = b * q; }
+    return Object.assign({ a, b, op }, EXPLAIN[op](a, b));
+  }
+  function renderChips(){
+    opsBox.innerHTML = ['+', '−', '×', '÷'].map(o => `<button class="chip" data-op="${o}" aria-pressed="${o === mathPrefs.op}" aria-label="${{ '+': 'Adding', '−': 'Subtracting', '×': 'Times', '÷': 'Dividing' }[o]}">${o}</button>`).join('');
+    lvlsBox.innerHTML = LEVELS.map((l, i) => `<button class="chip" data-lvl="${i}" aria-pressed="${i === mathPrefs.lvl}">${l}</button>`).join('');
+  }
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  function showSteps(box, steps, title){
+    box.innerHTML = (title ? `<div style="font-weight:700;padding:0 0 4px 8px">${esc(title)}</div>` : '') + '<ol>' + steps.map(s => `<li>${esc(s)}</li>`).join('') + '</ol>';
+    box.hidden = false;
+    try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+  }
+  function newProblem(){
+    prob = makeProblem(mathPrefs.op, mathPrefs.lvl); tries = 0; shown = false; solved = false;
+    problemEl.textContent = `${fmt(prob.a)} ${prob.op} ${fmt(prob.b)} = ?`;
+    answerEl.value = ''; mathMsg.textContent = ''; mathMsg.className = 'msg'; pSteps.hidden = true;
+    renderStreak();
+  }
+  function renderStreak(){ streakEl.textContent = streak ? `🔥 ${streak} in a row${mathPrefs.best > 1 ? ` · best ${mathPrefs.best}` : ''}` : mathPrefs.best > 1 ? `Best streak: ${mathPrefs.best}` : 'Right answers help build your pet’s home!'; }
+  function petMsg(text, good){ mathMsg.textContent = `${A().name}: ${text}`; mathMsg.className = 'msg' + (good ? ' good' : ''); }
+  function checkAnswer(){
+    if (!prob || solved) { newProblem(); return; }
+    const raw = answerEl.value.replace(/[,\s]/g, '');
+    if (!/^\d+$/.test(raw)) { petMsg('Type your answer as a number.'); answerEl.focus(); return; }
+    const p = P();
+    if (+raw === prob.answer) {
+      solved = true;
+      problemEl.textContent = `${fmt(prob.a)} ${prob.op} ${fmt(prob.b)} = ${fmt(prob.answer)}`;
+      happy(); sparkle(); setMoodFor('proud', 2500);
+      p.fun = clamp(p.fun + 6, 0, 100);
+      if (shown) { streak = 0; petMsg('Yes! Now try a new one on your own.', true); }
+      else {
+        streak++; mathPrefs.best = Math.max(mathPrefs.best, streak); store.set('math', mathPrefs);
+        p.stars++;
+        const finished = addBuild();
+        petMsg(finished ? `You finished my ${A().home}! Thank you!` : `${pick(PRAISE)} That built part of my ${A().home}!`, true);
+        if (streak % 3 === 0) { petMsg(`${streak} in a row! You earned me a treat!`, true); feed(); celebrate(); }
+      }
+      renderNeeds(); renderStreak(); save();
+      later(() => { if (solved && !mathPanel.hidden) newProblem(); }, 2200);
+    } else {
+      tries++; streak = 0; renderStreak();
+      petMsg(pick(ENCOURAGE));
+      if (tries >= 2 && pSteps.hidden) giveHint();
+      answerEl.select();
+    }
+  }
+  function giveHint(){ if (prob) showSteps(pSteps, [prob.steps[0]]); }
+  function showHow(){ if (prob) { shown = true; showSteps(pSteps, prob.steps); } }
+  function solveTyped(){
+    const parsed = parseProblem(qEl.value);
+    if (!parsed) { showSteps(hSteps, ['Hmm, I can help with one step at a time, using whole numbers. Try something like 47 + 38, 82 − 47, 23 × 6 or 84 ÷ 4.']); return; }
+    const r = EXPLAIN[parsed.op](parsed.a, parsed.b);
+    showSteps(hSteps, r.steps, `${fmt(parsed.a)} ${parsed.op} ${fmt(parsed.b)}`);
+  }
+  function setTab(t){
+    const practice = t === 'practice';
+    $('tab-practice').setAttribute('aria-selected', practice); $('tab-help').setAttribute('aria-selected', !practice);
+    paneP.style.display = practice ? 'flex' : 'none'; paneH.style.display = practice ? 'none' : 'flex';
+    (practice ? answerEl : qEl).focus();
+  }
+  function openMath(){
+    if (!running) return;
+    if (sleeping) wake('Math time!');
+    mathPanel.hidden = false; focusPanel.hidden = true; resetPanel.hidden = true; say('');
+    if (!prob) newProblem();
+    setTab(paneH.style.display === 'flex' ? 'help' : 'practice');
+  }
+  function closeMath(){ mathPanel.hidden = true; btnMath.focus(); }
+  const btnMath = $('btn-math');
+  const tabP = $('tab-practice'), tabH = $('tab-help'), mathClose = $('math-close'), checkBtn = $('check');
+  const hintBtn = $('hint'), showBtn = $('show'), nextBtn = $('next'), solveBtn = $('solve');
+  function bindMath(){
+    btnMath.addEventListener('click', () => mathPanel.hidden ? openMath() : closeMath());
+    mathClose.addEventListener('click', closeMath);
+    tabP.addEventListener('click', () => setTab('practice'));
+    tabH.addEventListener('click', () => setTab('help'));
+    opsBox.addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; mathPrefs.op = c.dataset.op; store.set('math', mathPrefs); renderChips(); newProblem(); answerEl.focus(); });
+    lvlsBox.addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; mathPrefs.lvl = +c.dataset.lvl; store.set('math', mathPrefs); renderChips(); newProblem(); answerEl.focus(); });
+    checkBtn.addEventListener('click', checkAnswer);
+    answerEl.addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
+    hintBtn.addEventListener('click', giveHint);
+    showBtn.addEventListener('click', showHow);
+    nextBtn.addEventListener('click', () => { streak = solved ? streak : 0; newProblem(); answerEl.focus(); });
+    solveBtn.addEventListener('click', solveTyped);
+    qEl.addEventListener('keydown', e => { if (e.key === 'Enter') solveTyped(); });
+    paneH.querySelectorAll('.key').forEach(k => k.addEventListener('click', () => { qEl.value = qEl.value.replace(/\s+$/, '') + ' ' + k.dataset.k + ' '; qEl.focus(); }));
+    mathPanel.addEventListener('keydown', e => { if (e.key === 'Escape') closeMath(); });
+  }
+  renderChips(); paneH.style.display = 'none';
+
+  /* ---------- focus timer (your pet knits while you work) ---------- */
+  const focusPanel = $('focus-panel'), fSetup = $('f-setup'), fDone = $('f-done'), fTaskIn = $('f-task-in'), fDurs = $('f-durs');
+  const fStart = $('f-start'), fStatsEl = $('f-stats'), fHow = $('f-how'), fDoneMsg = $('f-done-msg');
+  const fCard = $('focus-card'), fTask = $('f-task'), fKind = $('f-kind'), fTime = $('f-time'), fBar = $('f-bar');
+  const fPause = $('f-pause'), fStop = $('f-stop'), fClose = $('f-close'), fBreak = $('f-break'), fAgain = $('f-again'), fFinish = $('f-finish');
+  const btnFocus = $('btn-focus'), focusLbl = $('focus-lbl');
+  const fEls = {}; ['f-feel', 'f-feel-msg', 'f-proud', 'f-proud-save', 'f-jar', 'f-jar-btn', 'f-vals', 'f-val-q', 'f-tally', 'f-stuck'].forEach(id => { fEls[id] = $(id); });
+  const $f = id => fEls[id];
+  const DURS = [5, 10, 15, 20, 25, 45];
+  const FOCUS_CHEERS = ['You’re doing great. Keep going!', 'I’m right here with you.', 'Nice focus!', 'One step at a time.', 'You’ve got this!', 'I’m so proud of you!'];
+  const fPrefs = Object.assign({ mins: 15 }, store.get('focusPrefs', {}));
+  const fStats = Object.assign({ scarves: 0, minutes: 0, day: '', todayMin: 0 }, store.get('focusStats', {}));
+  let focus = store.get('focusSession', null);   // { kind: 'focus'|'break', task, total, endAt, left (ms while paused), half, almost, nextCheer }
+  let audioCtx = null, audioWin = null, stopArmed = 0, lastFocusSave = 0;
+  const baseTitle = document.title;
+  const focusing = () => !!focus && focus.kind === 'focus';
+  const focusPieces = f => Math.max(1, Math.min(6, Math.round(f.total / 300000)));   // 1 piece per 5 minutes, up to 6
+  const saveFocus = () => store.set('focusSession', focus);
+  const remaining = () => !focus ? 0 : focus.left != null ? focus.left : focus.endAt - Date.now();
+  const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  function addMinutes(m){
+    const today = new Date().toDateString();
+    if (fStats.day !== today) { fStats.day = today; fStats.todayMin = 0; }
+    fStats.todayMin += m; fStats.minutes += m; store.set('focusStats', fStats);
+  }
+  function ensureAudio(){
+    try {
+      const W = win();
+      if (!audioCtx || audioWin !== W || audioCtx.state === 'closed') { audioCtx = new (W.AudioContext || W.webkitAudioContext)(); audioWin = W; }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) { audioCtx = null; }
+  }
+  function chime(){
+    try {
+      ensureAudio(); if (!audioCtx) return;
+      const C = audioCtx, t0 = C.currentTime + .05;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const o = C.createOscillator(), g = C.createGain(), s = t0 + i * .16;
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(.14, s + .03); g.gain.exponentialRampToValueAtTime(.0001, s + .7);
+        o.connect(g); g.connect(C.destination); o.start(s); o.stop(s + .75);
+      });
+    } catch (e) {}
+  }
+  function renderDurs(){ fDurs.innerHTML = DURS.map(m => `<button class="chip" data-m="${m}" aria-pressed="${m === fPrefs.mins}">${m} min</button>`).join(''); }
+  function openFocus(){
+    if (!running) return;
+    if (focus) { say(focusing() ? 'We’re already focusing!' : 'Enjoy your break!'); return; }
+    mathPanel.hidden = true;
+    if (sleeping) wake();
+    focusPanel.hidden = false; fSetup.style.display = 'flex'; fDone.style.display = 'none'; $f('f-jar').hidden = true;
+    $f('f-tally').innerHTML = `<b style="width:100%;text-align:center">My ${valuesTitle().replace(/</g, '&lt;')}</b>` + tallyHTML();
+    resetPanel.hidden = true;
+    renderDurs();
+    fHow.textContent = `${A().name} will build the ${A().home} while you work (1 piece for every 5 minutes). Stay on your task until the timer ends!`;
+    const today = new Date().toDateString();
+    fStatsEl.textContent = `Today: ${fStats.day === today ? fStats.todayMin : 0} min focused · Focus sessions finished: ${fStats.scarves}`;
+    fTaskIn.focus();
+  }
+  function startFocus(kind, mins, task){
+    ensureAudio();
+    clearItems(); wake(); wanderTarget = null;
+    focus = { kind, task: (task || '').trim(), total: mins * 60000, endAt: Date.now() + mins * 60000, left: null, half: false, almost: false,
+              nextCheer: Date.now() + 240000 + Math.random() * 60000 };
+    saveFocus(); focusPanel.hidden = true; mathPanel.hidden = true;
+    renderFocus(); renderNeeds();
+    if (kind === 'focus') say(focus.task ? `Let’s focus on ${focus.task}! I’ll build while you work.` : 'Let’s focus! I’ll build while you work.', 3800, true);
+    else say('Break time! Let’s play!', 2500);
+  }
+  function renderFocus(){
+    if (!focus) {
+      fCard.hidden = true; pet.classList.remove('knit');
+      focusLbl.textContent = 'Focus'; document.title = baseTitle;
+      try { if (pipWindow) pipWindow.document.title = 'Little Friends'; } catch (e) {}
+      return;
+    }
+    const left = remaining(), prog = clamp(1 - left / focus.total, 0, 1);
+    fCard.hidden = false;
+    fTask.textContent = focus.kind === 'focus' ? (focus.task || 'Focus time') : 'Break time';
+    fKind.textContent = focus.kind === 'focus' ? `🔨 building the ${A().home}` : '🎈 play break';
+    fTime.textContent = mmss(left); fBar.style.width = (prog * 100).toFixed(1) + '%';
+    fPause.textContent = focus.left != null ? '▶ Resume' : '⏸ Pause';
+    if (!stopArmed) fStop.textContent = focus.kind === 'focus' ? '■ Stop' : 'Skip break';
+    focusLbl.textContent = mmss(left);
+    if (focus.kind === 'focus' && P().built < GOAL) updateHome(false, Math.min(GOAL - P().built, focusPieces(focus)) * prog);
+    document.title = `${mmss(left)} · ${focus.kind === 'focus' ? 'Focus' : 'Break'} · Little Friends`;
+    try { if (pipWindow) pipWindow.document.title = document.title; } catch (e) {}
+  }
+  function updateFocus(t){
+    if (!focus) return;
+    if (focus.left == null && remaining() <= 0) { finishFocus(); return; }
+    if (focusing() && focus.left == null) {
+      const left = remaining(), prog = 1 - left / focus.total;
+      if (!focus.half && prog >= .5 && focus.total >= 300000) { focus.half = true; say('Halfway there! Keep going!', 3200, true); }
+      else if (!focus.almost && left <= 60000 && focus.total > 120000) { focus.almost = true; say('Almost done! Just one more minute!', 3200, true); }
+      else if (t > focus.nextCheer) { say(pick(FOCUS_CHEERS), 3600, true); focus.nextCheer = t + 240000 + Math.random() * 120000; }
+    }
+    if (t - lastFocusSave > 10000) { lastFocusSave = t; saveFocus(); }
+    renderFocus();
+  }
+  function finishFocus(){
+    if (!focus) return;
+    const done = focus; focus = null; saveFocus();
+    if (running) chime();
+    if (done.kind === 'focus') {
+      const mins = Math.round(done.total / 60000);
+      addMinutes(mins); fStats.scarves++; store.set('focusStats', fStats);
+      const p = P(), pieces = focusPieces(done), wasDone = p.built >= GOAL;
+      p.fun = clamp(p.fun + 12, 0, 100); p.stars += pieces;
+      for (let i = 0; i < pieces; i++) addBuild();
+      renderFocus();
+      celebrate(); happy(); setMoodFor('proud', 5000);
+      say(`We did it! Look at my ${A().home}!`, 4500, true);
+      fDoneMsg.textContent = `You focused for ${mins} minute${mins === 1 ? '' : 's'}${done.task ? ' on ' + done.task : ''}! ` +
+        (wasDone ? `${A().name} earned ${pieces} bonus star${pieces > 1 ? 's' : ''} ★ for the ${A().home}.` : `${A().name} built ${pieces} piece${pieces > 1 ? 's' : ''} of the ${A().home}${P().built >= GOAL ? ' and finished it!' : '.'}`);
+      resetCheckIn();
+      focusPanel.hidden = false; mathPanel.hidden = true; fSetup.style.display = 'none'; fDone.style.display = 'flex';
+    } else {
+      renderFocus();
+      say('Break’s over! Ready to focus again?', 4000, true);
+      openFocus();
+    }
+    renderNeeds(); save();
+  }
+  function togglePause(){
+    if (!focus) return;
+    if (focus.left != null) { focus.endAt = Date.now() + focus.left; focus.left = null; say('Back to work! Let’s go!', 2200, true); }
+    else { focus.left = remaining(); say('Paused. Take a breath!', 2200, true); }
+    saveFocus(); renderFocus();
+  }
+  function stopFocus(){
+    if (!focus) return;
+    if (focus.kind === 'focus' && !stopArmed) {   // ask twice so a stray tap doesn't end the session
+      fStop.textContent = 'Tap again to stop';
+      stopArmed = later(() => { stopArmed = 0; renderFocus(); }, 3000);
+      return;
+    }
+    cancel(stopArmed); stopArmed = 0;
+    const wasFocus = focus.kind === 'focus', did = Math.floor((focus.total - remaining()) / 60000);
+    focus = null; saveFocus(); updateHome();
+    if (wasFocus && did > 0) addMinutes(did);
+    renderFocus(); renderNeeds();
+    say(wasFocus ? 'That’s okay! Every minute counts. 💛' : 'Okay, back to it!', 3200, true);
+    if (!wasFocus) openFocus();
+  }
+  const FEEL = {
+    great: ['That’s amazing! Your focus is getting stronger!', 'You did it! Be proud of yourself!', 'Wow! You were a focus superstar!'],
+    ok: ['Mostly focused is still focused! Every try makes your brain stronger.', 'Nice job sticking with it! You’re getting better every time.'],
+    hard: ['Hard things help us grow. You kept going, and that matters!', 'It’s okay when it’s hard. You showed up and tried, and I’m proud of you.', 'Tricky days happen. Next time might feel easier. You’ve got this!']
+  };
+  function renderValueChips(){
+    $f('f-val-q').textContent = `Which of our ${valuesTitle()} did you show?`;
+    $f('f-vals').innerHTML = valuesList().map(v => `<button class="chip" data-v="${v.replace(/"/g, '&quot;')}" aria-pressed="false">${valueIcon(v)} ${v.replace(/</g, '&lt;')}</button>`).join('');
+  }
+  function resetCheckIn(){
+    renderValueChips();
+    $f('f-feel').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false'));
+    $f('f-feel-msg').textContent = ''; $f('f-proud').value = '';
+  }
+  function renderJar(){
+    const jar = store.get('proud', []) || [], box = $f('f-jar');
+    if (!jar.length) { box.innerHTML = '<div style="padding:0 6px">Your Proud Jar is empty. After a focus session, add something you’re proud of!</div>'; }
+    else box.innerHTML = '<ol>' + jar.slice().reverse().slice(0, 20).map(n => `<li>${n.text.replace(/&/g, '&amp;').replace(/</g, '&lt;')} <span style="color:#8a8394;font-size:11px">${n.date}</span></li>`).join('') + '</ol>';
+    box.hidden = false;
+  }
+  function bindFocus(){
+    $f('f-vals').addEventListener('click', e => {
+      const c = e.target.closest('.chip'); if (!c || c.getAttribute('aria-pressed') === 'true') return;
+      c.setAttribute('aria-pressed', 'true'); addValue(c.dataset.v);
+      const line = `You showed \u201cI will ${c.dataset.v.charAt(0).toLowerCase() + c.dataset.v.slice(1)}.\u201d ${pick(['That\u2019s what ' + teamName() + ' do!', 'I\u2019m proud of you!', 'Way to go!'])}`;
+      $f('f-feel-msg').textContent = `${A().name}: ${line}`; say(line, 4200, true); happy(); sparkle();
+    });
+    $f('f-feel').addEventListener('click', e => {
+      const c = e.target.closest('.chip'); if (!c) return;
+      $f('f-feel').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c));
+      const line = pick(FEEL[c.dataset.f]);
+      $f('f-feel-msg').textContent = `${A().name}: ${line}`; say(line, 4200, true);
+    });
+    const saveProud = () => {
+      const v = $f('f-proud').value.trim(); if (!v) { $f('f-proud').focus(); return; }
+      const jar = store.get('proud', []) || [];
+      jar.push({ text: v.slice(0, 80), date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) });
+      store.set('proud', jar.slice(-100));
+      $f('f-proud').value = ''; $f('f-feel-msg').textContent = `${A().name}: Added to your Proud Jar! 🫙 You should be proud!`;
+      happy(); sparkle();
+    };
+    $f('f-proud-save').addEventListener('click', saveProud);
+    $f('f-proud').addEventListener('keydown', e => { if (e.key === 'Enter') saveProud(); });
+    $f('f-jar-btn').addEventListener('click', () => { const box = $f('f-jar'); if (box.hidden) renderJar(); else box.hidden = true; });
+    btnFocus.addEventListener('click', () => focusPanel.hidden ? openFocus() : (focusPanel.hidden = true));
+    fClose.addEventListener('click', () => { focusPanel.hidden = true; });
+    fDurs.addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; fPrefs.mins = +c.dataset.m; store.set('focusPrefs', fPrefs); renderDurs(); });
+    fStart.addEventListener('click', () => startFocus('focus', fPrefs.mins, fTaskIn.value));
+    fTaskIn.addEventListener('keydown', e => { if (e.key === 'Enter') startFocus('focus', fPrefs.mins, fTaskIn.value); });
+    fPause.addEventListener('click', togglePause);
+    fStop.addEventListener('click', stopFocus);
+    fBreak.addEventListener('click', () => startFocus('break', 5));
+    fAgain.addEventListener('click', openFocus);
+    fFinish.addEventListener('click', () => { focusPanel.hidden = true; });
+    focusPanel.addEventListener('keydown', e => { if (e.key === 'Escape') focusPanel.hidden = true; });
+  }
+
+  /* ---------- "Stuck?" reset: feel → breathe → strategy → tiny step ---------- */
+  const resetPanel = $('reset-panel'), rSteps = ['r1', 'r2', 'r3', 'r4'].map(id => $(id));
+  const rFeel = $('r-feel'), r1Msg = $('r1-msg'), rRing = $('r-ring'), rBtxt = $('r-btxt'), rCount = $('r-count'), rSkip = $('r-skip');
+  const rStrats = $('r-strats'), r3Msg = $('r3-msg'), rNext = $('r-next'), rStep = $('r-step'), rGo = $('r-go'), rReady = $('r-ready'), rClose = $('r-close');
+  const btnStuck = $('btn-stuck');
+  const FEELINGS = [
+    { id: 'frustrated', label: '😤 Frustrated', say: 'It’s okay to feel frustrated. It means you care! Let’s take a breath together.', rec: ['move', 'tiny'] },
+    { id: 'confused', label: '😵 Confused', say: 'Confused means your brain is working on something new. That’s how learning feels!', rec: ['look', 'ask'] },
+    { id: 'tired', label: '😴 Tired', say: 'Being tired is real. A few slow breaths can wake your brain up.', rec: ['move', 'tiny'] },
+    { id: 'distracted', label: '🙃 Distracted', say: 'Everyone gets distracted. Noticing it is the first step back!', rec: ['tiny', 'move'] },
+    { id: 'worried', label: '😟 Worried', say: 'Thanks for telling me. You’re not alone, and you can do this. Let’s breathe.', rec: ['ask', 'tiny'] }
+  ];
+  const STRATS = [
+    { id: 'tiny', icon: '🪜', name: 'Break it into a tiny step', tip: 'Big tasks feel easier in small pieces. What’s the very first thing you could do?' },
+    { id: 'other', icon: '🔄', name: 'Try a different way', tip: 'Draw it, say it out loud, or try an example. There’s more than one way to solve it!' },
+    { id: 'look', icon: '📖', name: 'Look at notes or an example', tip: 'Your notes are a tool! Find one example that looks like this problem.' },
+    { id: 'ask', icon: '🙋', name: 'Ask for help', tip: 'Asking for help is brave and smart. Ask a classmate or your teacher one clear question.' },
+    { id: 'move', icon: '🧘', name: 'Quick stretch', tip: 'Stand up, reach for the sky, roll your shoulders, and shake out your hands. Then come back!' }
+  ];
+  let rFeeling = null, breathTimers = [], resetPausedFocus = false;
+  function showRStep(i){ rSteps.forEach((el, k) => { el.hidden = k !== i; }); }
+  function openReset(){
+    if (!running) return;
+    mathPanel.hidden = true; focusPanel.hidden = true;
+    if (sleeping) wake();
+    resetPausedFocus = false;
+    if (focusing() && focus.left == null) { togglePause(); resetPausedFocus = true; }
+    rFeeling = null; r1Msg.textContent = ''; r3Msg.textContent = ''; rNext.hidden = true; rStep.value = '';
+    rFeel.innerHTML = FEELINGS.map(f => `<button class="chip" data-id="${f.id}" aria-pressed="false">${f.label}</button>`).join('');
+    rGo.textContent = focusing() ? 'Back to my timer' : 'Start a 5-minute try';
+    showRStep(0); resetPanel.hidden = false;
+    say('I’m here. Let’s reset together.', 2600, true);
+  }
+  function closeReset(){
+    stopBreath(); resetPanel.hidden = true;
+    if (resetPausedFocus && focus && focus.left != null) togglePause();
+    resetPausedFocus = false;
+  }
+  function stopBreath(){ breathTimers.forEach(cancel); breathTimers = []; rRing.style.transform = 'scale(.8)'; }
+  function startBreath(){
+    showRStep(1); stopBreath();
+    const cycles = 3; let t = 0;
+    const at = (ms, fn) => breathTimers.push(later(fn, ms));
+    for (let c = 0; c < cycles; c++) {
+      at(t, () => { rBtxt.textContent = 'Breathe in... 2... 3... 4'; rRing.style.transitionDuration = '4s'; rRing.style.transform = 'scale(1.7)'; rCount.textContent = `Breath ${c + 1} of ${cycles}`; });
+      t += 4000;
+      at(t, () => { rBtxt.textContent = 'Hold...'; });
+      t += 2000;
+      at(t, () => { rBtxt.textContent = 'Breathe out... 2... 3... 4'; rRing.style.transform = 'scale(.8)'; });
+      t += 4500;
+    }
+    at(t, () => { rBtxt.textContent = 'Nice. Your brain is ready!'; });
+    at(t + 1400, showStrategies);
+  }
+  function showStrategies(){
+    stopBreath(); showRStep(2);
+    const rec = rFeeling ? rFeeling.rec : [];
+    const order = STRATS.slice().sort((a, b) => (rec.includes(b.id) ? 1 : 0) - (rec.includes(a.id) ? 1 : 0));
+    rStrats.innerHTML = order.map(st => `<button class="strat" data-id="${st.id}" aria-pressed="false"><span>${st.icon}</span><span>${st.name}</span>${rec.includes(st.id) ? '<span class="rec">good pick</span>' : ''}</button>`).join('');
+  }
+  function finishReset(startTry){
+    const per = valuesList().find(v => /persever/i.test(v)) || valuesList()[0];
+    addValue(per);
+    const step = rStep.value.trim();
+    stopBreath(); resetPanel.hidden = true;
+    const t = store.get('comebacks', 0) + 1; store.set('comebacks', t);
+    if (focus && focus.kind === 'focus') {
+      if (step) focus.task = step;
+      if (focus.left != null) togglePause();
+      resetPausedFocus = false;
+    } else if (startTry) startFocus('focus', 5, step || 'my next step');
+    resetPausedFocus = false;
+    happy(); sparkle();
+    later(() => say(`${teamName()} persevere! That’s comeback #${t}. You’ve got this!`, 4200, true), 400);
+  }
+  function bindReset(){
+    btnStuck.addEventListener('click', () => resetPanel.hidden ? openReset() : closeReset());
+    $f('f-stuck').addEventListener('click', openReset);
+    rClose.addEventListener('click', closeReset);
+    rFeel.addEventListener('click', e => {
+      const c = e.target.closest('.chip'); if (!c) return;
+      rFeel.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c));
+      rFeeling = FEELINGS.find(f => f.id === c.dataset.id);
+      r1Msg.textContent = `${A().name}: ${rFeeling.say}`;
+      later(startBreath, 2600);
+    });
+    rSkip.addEventListener('click', showStrategies);
+    rStrats.addEventListener('click', e => {
+      const b = e.target.closest('.strat'); if (!b) return;
+      rStrats.querySelectorAll('.strat').forEach(x => x.setAttribute('aria-pressed', x === b));
+      const st = STRATS.find(x => x.id === b.dataset.id);
+      r3Msg.textContent = st.tip; rNext.hidden = false;
+      rStep.placeholder = st.id === 'ask' ? 'Ask: How do I start #3?' : st.id === 'look' ? 'Find an example in my notes' : st.id === 'move' ? 'Stretch, then do the first step' : 'Read the first question again';
+    });
+    rNext.addEventListener('click', () => { showRStep(3); rStep.focus(); });
+    rGo.addEventListener('click', () => finishReset(true));
+    rStep.addEventListener('keydown', e => { if (e.key === 'Enter') finishReset(true); });
+    rReady.addEventListener('click', () => finishReset(false));
+    resetPanel.addEventListener('keydown', e => { if (e.key === 'Escape') closeReset(); });
+  }
+
+  /* ---------- input ---------- */
   function bindPetEvents(){
-    if (bound) return; // listeners stay attached when the element moves between windows
+    if (bound) return; // listeners stay attached when the elements move between windows
     bound = true;
     pet.addEventListener('pointerdown', e => {
       dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY;
@@ -427,29 +1726,47 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     });
     pet.addEventListener('pointerup', () => {
       if (!dragging) return;
-      dragging = false;
-      if (moved) { if (sleeping) wake(); setMoodFor('exploring', 2500); } else petIt();
+      dragging = false; wanderTarget = null;
+      if (moved) { if (sleeping) wake('Whoa! Where am I?'); else setMoodFor('exploring', 2500); } else petIt();
     });
     pet.addEventListener('pointercancel', () => { dragging = false; });
     pet.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); petIt(); } });
+    stage.addEventListener('pointerdown', e => {
+      const el = e.target.closest && e.target.closest('.item'); if (!el) return;
+      const it = items.find(i => i.el === el); if (!it) return;
+      e.preventDefault();
+      if (sleeping) { say('Zzz... (wake me up first!)'); return; }
+      if (!canGoFor(it)) { say(it.kind === 'food' ? 'I’m full!' : it.kind === 'toy' ? 'Too sleepy to play...' : P().food < 20 ? 'Too hungry to work...' : 'Too tired to work...'); return; }
+      preferred = it; busyUntil = 0; say(it.kind === 'job' ? 'On my way!' : 'Ooh!');
+    });
     stage.addEventListener('dblclick', e => { if (e.target === stage) jump(); });
+    btnFeed.addEventListener('click', feed);
+    btnPlay.addEventListener('click', play);
+    btnNap.addEventListener('click', () => focusing() ? say('No naps, I’m knitting!') : sleeping ? wake('Good morning!') : nap());
+    bindFocus(); bindReset();
+    bindMath();
   }
   function startPet(){
     bindPetEvents(); renderPet();
     const b = bounds();
-    x = (b.w - 116) / 2; y = b.h * .57 - 58; place();
-    lastTime = 0; sleeping = false; dragging = false; setMood('curious');
-    running = true;
+    x = (b.w - 116) / 2; y = b.h * .5 - 58; place();
+    lastFrame = 0; lastSecond = 0; lastNeedAt = Date.now(); busyUntil = Date.now() + 1500;
+    sleeping = false; dragging = false; wanderTarget = null; stage.classList.remove('night');
+    running = true; nextKindAt = Date.now() + 45000;
     raf = win().requestAnimationFrame(tick);
     later(() => say(`Hi! I’m ${A().name}!`), 250);
+    if (focus) { if (focus.left == null && remaining() <= 0) later(finishFocus, 1200); else { renderFocus(); place(); } }
+    else if (P().stars === 0) later(() => say(`Tap a ${A().jobName} and I’ll get it!`), 3500);
   }
   function stopPet(){
     running = false;
     try { win().cancelAnimationFrame(raf); } catch (e) {}
-    [speechTimer, moodTimer, napTimer, happyTimer, jumpTimer].forEach(cancel);
-    dragging = false; sleeping = false;
-    pet.classList.remove('walk', 'happy', 'jump', 'sleep');
+    [speechTimer, happyTimer, jumpTimer, eatTimer].forEach(cancel);
+    clearItems();
+    dragging = false; sleeping = false; stage.classList.remove('night');
+    pet.classList.remove('walk', 'happy', 'jump', 'sleep', 'eat');
     speech.classList.remove('show');
+    save(); saveFocus();
   }
   function showInPage(message){
     stopPet();
@@ -494,6 +1811,39 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     startPet();
   }
 
+  window.addEventListener('pagehide', save);
+  document.addEventListener('visibilitychange', save);
+  const myWordsBox = $('my-words'), badgeFile = $('badge-file'), badgeClear = $('badge-clear'), badgeImg = $('badge'), landBadge = $('land-badge');
+  myWordsBox.value = store.get('myWords', '') || '';
+  myWordsBox.addEventListener('input', () => store.set('myWords', myWordsBox.value));
+  function showBadge(){
+    const src = store.get('badge', null);
+    [badgeImg, landBadge].forEach(img => { if (src) { img.src = src; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; } });
+    badgeClear.hidden = !src;
+  }
+  badgeFile.addEventListener('change', () => {
+    const f = badgeFile.files && badgeFile.files[0]; if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {   // shrink it so it fits easily in saved settings
+      const max = 128, k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      store.set('badge', c.toDataURL('image/png')); URL.revokeObjectURL(url); showBadge();
+    };
+    img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url; badgeFile.value = '';
+  });
+  badgeClear.addEventListener('click', () => { store.set('badge', null); showBadge(); });
+  showBadge();
+  const valuesTitleIn = $('values-title'), teamIn = $('team-name'), valuesIn = $('values-list');
+  valuesTitleIn.value = store.get('valuesTitle', '') || 'Duke Values';
+  teamIn.value = store.get('teamName', '') || 'Dukes';
+  valuesIn.value = valuesList().join('\n');
+  valuesTitleIn.addEventListener('input', () => { store.set('valuesTitle', valuesTitleIn.value); renderValuesStrip(); });
+  teamIn.addEventListener('input', () => store.set('teamName', teamIn.value));
+  valuesIn.addEventListener('input', () => { store.set('valuesList', valuesIn.value); renderValuesStrip(); });
+  kindBox.checked = kindWords;
+  kindBox.addEventListener('change', () => { kindWords = kindBox.checked; store.set('kindWords', kindWords); });
   renderPicker(); renderLanding(); renderPet();
   release.addEventListener('click', launch);
 })();
