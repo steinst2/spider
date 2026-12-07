@@ -10,6 +10,7 @@
 <style>
 :root{--ink:#302d38;--muted:#716d79;--plum:#77658c}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{--accent:#76618c;--accent-dark:#574766;margin:0;min-height:100vh;background:radial-gradient(circle at 18% 12%,#fff9ef 0,#f4efe8 42%,#e9e3ed 100%);color:var(--ink);font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;display:grid;place-items:center;padding:24px 16px}
 .panel{width:min(680px,100%);background:#ffffffc9;border:1px solid #ffffff;border-radius:28px;padding:clamp(22px,5vw,44px);box-shadow:0 22px 70px #44365318;text-align:center}
 .eyebrow{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--plum);font-weight:800}
@@ -185,6 +186,43 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
 .strat:focus-visible{outline:3px solid #a98fb9}
 .tally{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;font-size:11.5px}
 .tally span{background:#f6f2f8;border-radius:99px;padding:2px 8px}
+.quiet{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:5;background:#fff8e6;border:1px solid #f3dfa8;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:800;color:#6b5418;white-space:nowrap}
+.quiet[hidden]{display:none}
+.act.off{opacity:.45}
+.ontask{text-align:center;font-weight:700;font-size:13px;background:#f3f8f1;border-radius:12px;padding:6px 8px;color:#2f5f3c}
+.ontask.low{background:#fff4e6;color:#8a5a14}
+.lockrow{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.lockrow[hidden]{display:none}
+.lockrow input,.settings select{font:inherit;font-size:.9rem;padding:7px 10px;border-radius:12px;border:2px solid #e3d9ea;background:#fff;color:inherit}
+.settings select{width:100%}
+.settings fieldset{border:0;padding:0;margin:0;min-width:0}
+.settings fieldset:disabled{opacity:.5}
+.checkrow{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:.9rem;color:#3b3446;line-height:1.4;cursor:pointer}
+.checkrow input{width:18px;height:18px;margin-top:1px;accent-color:var(--accent);flex:none}
+.set-note{font-size:.8rem;color:#8a5a5a}
+#report{font-size:.88rem;line-height:1.5;margin-top:10px}
+#report table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.82rem}
+#report th,#report td{text-align:left;padding:5px 6px;border-bottom:1px solid #ece5ef;vertical-align:top}
+#report th{color:#716d79;font-weight:700}
+.rep-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+.rep-stats div{background:#fff;border:1px solid #ece5ef;border-radius:12px;padding:6px 8px;text-align:center}
+.rep-stats b{display:block;font-size:1.15rem;color:var(--accent,#76618c)}
+.act.boost{background:#fff1f5;border-color:#ffd9e4}
+.act.stuck{background:#ecf7ee;border-color:#cfeccf}
+.rprog{font-size:11px;color:#8a8394;font-weight:700}
+.scale{display:flex;gap:5px;justify-content:center}
+.sz{all:unset;box-sizing:border-box;cursor:pointer;width:46px;padding:5px 0 3px;border-radius:12px;text-align:center;font-size:18px;border:2px solid transparent;line-height:1.1}
+.sz small{display:block;font-size:10px;font-weight:700;color:#5c506b}
+.sz[aria-pressed="true"]{border-color:var(--accent,#76618c);background:#fff}
+.sz:focus-visible{outline:3px solid #a98fb9}
+.ring{display:grid;place-items:center;font-size:30px;font-weight:700;color:#fff}
+.ring span{transform:scale(.6)}
+.thought-card{background:linear-gradient(135deg,#fff6e0,#fdeef6);border-radius:14px;padding:10px 12px;text-align:center;line-height:1.45;font-size:14px}
+.thought-card b{display:block;font-size:11px;color:#8a7a5a;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.boost-card{background:linear-gradient(135deg,#fff6e0,#fdeaf3 60%,#ece8fb);border-radius:16px;padding:16px 14px;text-align:center;font-size:17px;line-height:1.45;min-height:92px;display:grid;place-items:center;color:#4a3b5a}
+.words-note{margin-top:8px;background:#fff8e6;border:1px solid #f3dfa8;border-radius:12px;padding:8px 10px;font-size:.85rem;line-height:1.5;color:#5c4a1a}
+.words-note.care{background:#eef4ff;border-color:#c9d8f5;color:#2f3f63}
+.words-note[hidden]{display:none}
 .kind-toggle{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;color:#5c506b;margin:0 auto 18px;cursor:pointer}
 .kind-toggle input{width:18px;height:18px;accent-color:var(--accent)}
 .speech.show{opacity:1}
@@ -209,10 +247,22 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
   <div class="preview" id="preview" aria-hidden="true"></div>
   <div class="picker" id="picker" role="radiogroup" aria-label="Choose your pet"></div>
   <label class="kind-toggle"><input type="checkbox" id="kind-words" checked> Kind words from my pet (positive affirmations)</label><br>
+  <details class="settings" id="myday">
+    <summary>📋 My day</summary>
+    <div id="report"></div>
+  </details>
   <details class="settings">
-    <summary>✨ Kind words, values &amp; school badge</summary>
+    <summary>✨ My kind words</summary>
     <label class="set-label" for="my-words">My own kind words (one per line). Your pet will say these to you!</label>
     <textarea id="my-words" rows="3" maxlength="400" placeholder="I am a hard worker.&#10;I can learn anything with practice.&#10;I am kind to others."></textarea>
+    <div class="words-note" id="words-note" hidden></div>
+  </details>
+  <details class="settings" id="mysettings">
+    <summary>⚙️ My settings</summary>
+    <label class="set-label" for="goal-after">🎯 Goal check-in: after this much time with my pet, help me set a goal:</label>
+    <select id="goal-after"><option value="0">Off</option><option value="180">3 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option></select>
+    <label class="set-label" for="goal-len">Then I'll focus on my goal for:</label>
+    <select id="goal-len"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select>
     <label class="set-label" for="values-title">Our values (one per line). They show up in check-ins and encouragement.</label>
     <div class="two-col"><input id="values-title" maxlength="30" placeholder="Duke Values"><input id="team-name" maxlength="20" placeholder="Dukes" aria-label="Team name"></div>
     <textarea id="values-list" rows="5" maxlength="400"></textarea>
@@ -235,6 +285,7 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     </div>
     <div class="env" id="env" aria-hidden="true"></div>
     <svg class="home" id="home" viewBox="0 0 150 150" aria-hidden="true"></svg>
+    <div class="quiet" id="quiet" hidden></div>
     <div class="speech" id="speech" aria-live="polite"></div>
     <div class="pet-wrap" id="pet" role="button" tabindex="0" aria-label="Pet your friend">
       <svg class="pet-svg" id="pet-svg" viewBox="0 0 140 140" aria-hidden="true"></svg>
@@ -244,43 +295,86 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
       <button class="act" id="btn-feed"><span class="e" id="feed-e">🍎</span>Feed</button>
       <button class="act" id="btn-play"><span class="e" id="play-e">🎾</span>Play</button>
       <button class="act" id="btn-nap"><span class="e" id="nap-e">💤</span><span id="nap-lbl">Nap</span></button>
-      <button class="act" id="btn-math"><span class="e">🧮</span>Math</button>
       <button class="act" id="btn-focus"><span class="e">⏱️</span><span id="focus-lbl">Focus</span></button>
-      <button class="act stuck" id="btn-stuck"><span class="e">🧗</span>Stuck?</button>
+      <button class="act boost" id="btn-boost"><span class="e">💛</span>Boost</button>
+      <button class="act stuck" id="btn-stuck"><span class="e">🌿</span>Reset</button>
     </div>
     <div class="fcard" id="focus-card" hidden>
       <div class="ftop"><span id="f-task">Focus time</span><span id="f-kind"></span></div>
       <div class="ftime" id="f-time" role="timer" aria-live="off">15:00</div>
       <div class="fbar"><i id="f-bar"></i></div>
-      <div class="fbtns"><button class="link" id="f-pause">Pause</button><button class="link" id="f-stuck">🧗 I'm stuck</button><button class="link" id="f-stop">Stop</button></div>
+      <div class="fbtns"><button class="link" id="f-pause">Pause</button><button class="link" id="f-stuck">🌿 Reset</button><button class="link" id="f-stop">Stop</button></div>
     </div>
-    <div class="math" id="reset-panel" hidden role="dialog" aria-label="Get back on track">
-      <div class="math-head"><b style="flex:1;font-size:15px">🧗 Let's get back on track</b><button class="x" id="r-close" aria-label="Close">✕</button></div>
+    <div class="math" id="reset-panel" hidden role="dialog" aria-label="Reset">
+      <div class="math-head"><b style="flex:1;font-size:15px">🌿 Let's reset together</b><span class="rprog" id="r-prog"></span><button class="x" id="r-close" aria-label="Close">✕</button></div>
       <div class="rstep" id="r1">
-        <div class="helpnote">Getting stuck is part of learning. Everyone gets stuck! How are you feeling right now?</div>
+        <div class="helpnote"><b>1. Notice it.</b> Everyone feels overloaded sometimes. What are you feeling?</div>
         <div class="chips" id="r-feel"></div>
+        <div class="helpnote" id="r-size-q" hidden><b>How big is the feeling?</b></div>
+        <div class="scale" id="r-size" hidden></div>
         <div class="msg" id="r1-msg"></div>
+        <button class="go" id="r1-next" hidden>Next ➜</button>
+      </div>
+      <div class="rstep" id="r-adult" hidden>
+        <div style="font-size:38px;text-align:center;line-height:1.1">🤝</div>
+        <div class="msg" id="r-adult-msg"></div>
+        <div class="helpnote" style="text-align:center">Your teacher, a school counselor, or another adult you trust can help.</div>
+        <button class="go" id="r-adult-yes">I'll talk to a trusted adult</button>
+        <div class="links"><button class="link" id="r-adult-calm">Let's calm my body first</button></div>
       </div>
       <div class="rstep" id="r2" hidden>
-        <div class="breath"><div class="ring" id="r-ring"></div><div class="btxt" id="r-btxt">Breathe in...</div></div>
+        <div class="helpnote"><b>2. Calm your body.</b> Pick a tool to try with me:</div>
+        <div class="strats" id="r-tools"></div>
+      </div>
+      <div class="rstep" id="r2b" hidden>
+        <div class="breath"><div class="ring" id="r-ring"><span id="r-num"></span></div><div class="btxt" id="r-btxt"></div></div>
         <div class="streak" id="r-count"></div>
-        <div class="links"><button class="link" id="r-skip">Skip ➜</button></div>
+        <div class="links"><button class="link" id="r-skip">Next ➜</button></div>
       </div>
       <div class="rstep" id="r3" hidden>
-        <div class="helpnote" style="font-weight:700">Pick a strategy to try:</div>
-        <div class="strats" id="r-strats"></div>
-        <div class="msg" id="r3-msg"></div>
-        <button class="go" id="r-next" hidden style="text-align:center">Next ➜</button>
+        <div class="helpnote"><b>3. Check the thought.</b> What is your brain telling you right now?</div>
+        <div class="strats" id="r-thoughts"></div>
+        <div class="thought-card" id="r-helpful" hidden></div>
+        <button class="go" id="r3-next" hidden>Next ➜</button>
       </div>
       <div class="rstep" id="r4" hidden>
-        <label class="helpnote" for="r-step" style="font-weight:700">What's one tiny next step?</label>
+        <div class="helpnote"><b>4. Check in again.</b> How big is the feeling now?</div>
+        <div class="scale" id="r-size2"></div>
+        <div class="msg" id="r4-msg"></div>
+        <button class="go" id="r4-next" hidden>Next ➜</button>
+        <div class="links" id="r4-more" hidden><button class="link" id="r4-again">Try another calm tool</button><button class="link" id="r4-adult">Talk to a trusted adult</button></div>
+      </div>
+      <div class="rstep" id="r5" hidden>
+        <label class="helpnote" for="r-step"><b>5. One tiny step.</b> What's one small thing you can do next?</label>
+        <div class="chips" id="r-ideas"></div>
         <div class="answer-row"><input id="r-step" maxlength="60" autocomplete="off" placeholder="Read the first question again" style="font-size:15px;text-align:left"></div>
         <button class="go" id="r-go" style="text-align:center">Start a 5-minute try</button>
         <div class="links"><button class="link" id="r-ready">I'm ready, back to work!</button></div>
       </div>
     </div>
+    <div class="math" id="boost-panel" hidden role="dialog" aria-label="Boost">
+      <div class="math-head"><b style="flex:1;font-size:15px">💛 You are incredible</b><button class="x" id="b-close" aria-label="Close">✕</button></div>
+      <div class="boost-card" id="b-card" aria-live="polite"></div>
+      <div class="links"><button class="link" id="b-another">Another one ➜</button></div>
+      <div class="helpnote"><b>My strengths.</b> Tap the ones that are you:</div>
+      <div class="chips" id="b-strengths"></div>
+      <div class="helpnote"><b>🫙 My Proud Jar</b></div>
+      <div class="answer-row"><input id="b-proud" maxlength="80" autocomplete="off" placeholder="Something I'm proud of..." style="font-size:14px;text-align:left"><button class="go" id="b-proud-save">Add</button></div>
+      <div class="links"><button class="link" id="b-jar-btn">Read my Proud Jar</button></div>
+      <div class="steps" id="b-jar" hidden></div>
+    </div>
     <div class="math" id="focus-panel" hidden role="dialog" aria-label="Focus timer">
       <div class="math-head"><b style="flex:1;font-size:15px">⏱️ Focus time</b><button class="x" id="f-close" aria-label="Close focus timer">✕</button></div>
+      <div id="f-goal" style="display:none;flex-direction:column;gap:9px">
+        <div style="font-size:38px;text-align:center;line-height:1.1">🎯</div>
+        <div class="msg" id="g-msg"></div>
+        <label class="helpnote" for="g-in" style="font-weight:700" id="g-label">My goal:</label>
+        <div class="answer-row"><input id="g-in" maxlength="60" autocomplete="off" placeholder="Finish 5 math problems" style="font-size:15px;text-align:left"></div>
+        <div class="chips" id="g-ideas"></div>
+        <div class="msg" id="g-err" style="color:#a04a3a"></div>
+        <button class="go" id="g-start" style="text-align:center">Start my 10 minutes</button>
+        <div class="links"><button class="link" id="g-reset">🌿 I need a Reset first</button></div>
+      </div>
       <div id="f-setup" style="display:flex;flex-direction:column;gap:9px">
         <label class="helpnote" for="f-task-in">What are you working on?</label>
         <div class="answer-row"><input id="f-task-in" maxlength="40" autocomplete="off" placeholder="Reading, homework, practicing..." style="font-size:15px;text-align:left"></div>
@@ -290,12 +384,15 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
         <div class="helpnote" id="f-how"></div>
         <div class="streak" id="f-stats"></div>
         <div class="tally" id="f-tally"></div>
-        <button class="link" id="f-jar-btn" style="align-self:center">🫙 Read my Proud Jar</button>
+        <div class="links"><button class="link" id="f-jar-btn">🫙 Read my Proud Jar</button><button class="link" id="f-day-btn">📋 My day</button></div>
         <div class="steps" id="f-jar" hidden></div>
       </div>
       <div id="f-done" style="display:none;flex-direction:column;gap:9px;text-align:center">
         <div style="font-size:40px;line-height:1.1" id="f-done-icon">🎉</div>
         <div class="msg good" id="f-done-msg"></div>
+        <div class="ontask" id="f-ontask"></div>
+        <label class="helpnote" style="font-weight:700" for="f-did">What did you get done?</label>
+        <div class="answer-row"><input id="f-did" maxlength="80" autocomplete="off" placeholder="I finished 6 math problems" style="font-size:14px;text-align:left"><button class="go" id="f-did-save">Save</button></div>
         <div class="helpnote" style="font-weight:700">How did it go?</div>
         <div class="chips" id="f-feel"><button class="chip" data-f="great">💪 Stayed focused</button><button class="chip" data-f="ok">🙂 Mostly</button><button class="chip" data-f="hard">🌱 It was hard</button></div>
         <div class="msg" id="f-feel-msg"></div>
@@ -304,31 +401,6 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
         <div class="answer-row"><input id="f-proud" maxlength="80" autocomplete="off" placeholder="Something I'm proud of..." style="font-size:14px;text-align:left"><button class="go" id="f-proud-save">Add to jar</button></div>
         <button class="go" id="f-break" style="text-align:center">Take a 5-minute break</button>
         <div class="links"><button class="link" id="f-again">Focus again</button><button class="link" id="f-finish">All done</button></div>
-      </div>
-    </div>
-    <div class="math" id="math" hidden role="dialog" aria-label="Math helper">
-      <div class="math-head">
-        <div class="tabs" role="tablist">
-          <button class="tab" id="tab-practice" role="tab" aria-selected="true">Practice</button>
-          <button class="tab" id="tab-help" role="tab" aria-selected="false">Help me solve</button>
-        </div>
-        <button class="x" id="math-close" aria-label="Close math">✕</button>
-      </div>
-      <div id="pane-practice" style="display:flex;flex-direction:column;gap:8px">
-        <div class="chips" id="ops" aria-label="Kind of problem"></div>
-        <div class="chips" id="lvls" aria-label="How hard"></div>
-        <div class="problem" id="problem" aria-live="polite"></div>
-        <div class="answer-row"><input id="answer" inputmode="numeric" autocomplete="off" aria-label="Your answer" placeholder="?"><button class="go" id="check">Check</button></div>
-        <div class="msg" id="math-msg" aria-live="polite"></div>
-        <div class="links"><button class="link" id="hint">💡 Hint</button><button class="link" id="show">Show me how</button><button class="link" id="next">New problem ➜</button></div>
-        <div class="steps" id="p-steps" hidden></div>
-        <div class="streak" id="streak"></div>
-      </div>
-      <div id="pane-help" hidden style="display:flex;flex-direction:column;gap:8px">
-        <label class="helpnote" for="q">Type a problem and I'll show you how to solve it, step by step. Like <b>47 + 38</b>, <b>82 − 47</b>, <b>23 × 6</b> or <b>84 ÷ 4</b>.</label>
-        <div class="answer-row"><input id="q" autocomplete="off" placeholder="47 + 38"><button class="go" id="solve">Show me</button></div>
-        <div class="keys"><button class="key" data-k="+">+</button><button class="key" data-k="−">−</button><button class="key" data-k="×">×</button><button class="key" data-k="÷">÷</button></div>
-        <div class="steps" id="h-steps" hidden></div>
       </div>
     </div>
   </div>
@@ -735,7 +807,7 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     if (/kind/i.test(v)) return pick(['Be kind to others, and to yourself too!', 'One kind act can change someone\u2019s whole day.']);
     return `Remember: I will ${v.charAt(0).toLowerCase() + v.slice(1)}.`;
   }
-  function addValue(v){ const t = store.get('valueTally', {}) || {}; t[v] = (t[v] || 0) + 1; store.set('valueTally', t); }
+  function addValue(v){ const t = store.get('valueTally', {}) || {}; t[v] = (t[v] || 0) + 1; store.set('valueTally', t); if (typeof logToday === 'function') logToday(d => { d.values[v] = (d.values[v] || 0) + 1; }); }
   function tallyHTML(){
     const t = store.get('valueTally', {}) || {};
     return valuesList().map(v => `<span title="${v.replace(/"/g, '&quot;')}">${valueIcon(v)} ${v.replace(/&/g, '&amp;').replace(/</g, '&lt;')} ×${t[v] || 0}</span>`).join('');
@@ -811,7 +883,7 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     renderValuesStrip();
     $('title').textContent = a.name;
     $('lead').textContent = a.blurb;
-    $('how').innerHTML = `<b>Stuck or off track?</b> Tap <b>🧗 Stuck?</b> and ${a.name} will help you reset: name the feeling, take a breath, pick a strategy, and choose one tiny next step. <b>Focus</b> starts a timer, and ${a.name} builds while you work.<br><br><b>How to care for ${a.name}:</b> feed, play and let them nap when the meters get low. A happy pet does its job: ${a.name} ${a.jobDesc}. Tap a ${a.jobName} to send them after it. As the home grows, flowers and visitors move in. Tap <b>🧮 Math</b> to practice (right answers help build the home!) or get step-by-step help with a problem.`;
+    $('how').innerHTML = `<b>Feeling overloaded or off track?</b> Tap <b>🌿 Reset</b> and ${a.name} will walk you through it: notice the feeling, calm your body, check the thought, and pick one tiny step. Tap <b>💛 Boost</b> any time you need a reminder that you are incredible. <b>⏱️ Focus</b> starts a timer, and ${a.name} builds while you work.${goalAfter() ? ` After ${Math.round(goalAfter() / 60)} minutes of hanging out, ${a.name} will ask you to set a 🎯 goal and get back to work.` : ''}<br><br><b>Caring for ${a.name}:</b> feed, play and let them nap when the meters get low. ${a.name} ${a.jobDesc}. Tap a ${a.jobName} to send them after it, and watch flowers and visitors move in as the home grows.`;
     preview.innerHTML = `<svg viewBox="0 0 140 140">${a.svg}</svg>`;
     document.body.style.setProperty('--accent', a.accent[0]);
     document.body.style.setProperty('--accent-dark', a.accent[1]);
@@ -871,6 +943,7 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     const p = P();
     if (sleeping) return 'sleeping';
     if (focus && focus.kind === 'focus') return 'focused';
+    if (isQuiet()) return 'work time';
     if (p.food < 25) return 'hungry';
     if (p.energy < 20) return 'tired';
     if (p.fun < 25) return 'bored';
@@ -915,6 +988,29 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     });
   }
 
+  /* ---------- kindness filter for words students write about themselves ---------- */
+  const SAFETY_RE = /\b(kill|hurt|cut|harm|hit|starve)(ing)?\s+(myself|me)\b|suicid|\bwant(ed|s)?\s+to\s+die\b|\bwish\s+i\s+(was|were)\s+(dead|gone|never\s+born)\b|\bend\s+(it\s+all|my\s+life)\b|\bdon'?t\s+want\s+to\s+(be\s+here|live|be\s+alive|exist)\b|\bbetter\s+off\s+(dead|without\s+me)\b|\bkms\b|\bno\s+reason\s+to\s+live\b/i;
+  const NEG_RE = /\b(i'?m|i\s+am|im|i'?ll\s+always\s+be|i\s+will\s+always\s+be)\s+(so\s+|really\s+|just\s+|such\s+an?\s+|a\s+|an\s+|the\s+)?(stupid|dumb|worthless|useless|ugly|fat|failure|loser|idiot|bad(\s+at\s+\w+)?|terrible|hopeless|pathetic|nothing|unlovable|annoying|broken|a\s+mistake|mistake|weird|gross|lazy|worst|disappointment|burden)\b|\bi\s+hate\s+(myself|me|my\s+life|my\s+body|who\s+i\s+am)\b|\b(nobody|no\s+one|noone)\s+(likes|loves|cares\s+about|wants)\s+me\b|\beveryone\s+hates\s+me\b|\bi(\s+can'?t|\s+cannot|\s+will\s+never|'?ll\s+never)\s+do\s+anything\s*(right)?\b|\bi\s+should\s+(just\s+)?give\s+up\b|\bi\s+give\s+up\b|\bi('?m|\s+am)\s+not\s+(good|smart|pretty|enough|worth)\b|\bi\s+suck\b|\bi\s+ruin\s+everything\b|\bi('?m|\s+am)\s+never\s+(good|enough)\b/i;
+  function checkWords(text){
+    const t = String(text || '').replace(/[‘’]/g, "'").toLowerCase();
+    if (SAFETY_RE.test(t)) return 'safety';
+    if (NEG_RE.test(t)) return 'negative';
+    return 'ok';
+  }
+  function kinderVersion(text){
+    const t = String(text).toLowerCase();
+    if (/stupid|dumb|idiot|not\s+smart/.test(t)) return 'My brain grows every time I practice.';
+    if (/ugly|fat|gross|my\s+body|not\s+pretty/.test(t)) return 'My body helps me do amazing things.';
+    if (/nobody|no\s+one|noone|everyone\s+hates|unlovable|burden/.test(t)) return 'I am worthy of kindness and friendship.';
+    if (/give\s+up|never\s+do|can'?t\s+do|hopeless/.test(t)) return 'I can do hard things, one step at a time.';
+    if (/failure|loser|worst|ruin|mistake|disappointment/.test(t)) return 'Mistakes help me learn. I am still awesome.';
+    if (/bad\s+at/.test(t)) return 'I\u2019m still learning, and I get better every time I try.';
+    return 'I am enough, just as I am.';
+  }
+  const CARE_MSG = 'It sounds like you’re carrying something really heavy, and you deserve help with it right now. Please tell a trusted adult, like your teacher or school counselor. You can also call or text 988 any time to talk with someone who cares. You matter. 💛';
+  const gentleMsg = text => `That sounds like a hard thought. Kind words are what you’d say to a good friend. How about: “${kinderVersion(text)}”`;
+  function showCare(){ openReset(); showAdult(CARE_MSG); }
+
   /* ---------- speech ---------- */
   function say(message, ms = 1900, kind = false){
     cancel(speechTimer);
@@ -926,13 +1022,14 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
   function sayKind(){
     const mine = myWords(), jar = store.get('proud', []) || [], r = Math.random();
     let line;
-    if (r < .25) line = valueLine(pick(valuesList()));
+    if (r < .2) line = valueLine(pick(valuesList()));
+    else if (r < .45) line = boostLine();
     else if (jar.length && r < .4) line = `I remember you were proud of: “${pick(jar).text}” Awesome!`;
     else if (mine.length && r < .7) line = pick(mine);
     else line = pick(KIND_WORDS);
     say(line, 4600, true); nextKindAt = Date.now() + 120000 + Math.random() * 120000;
   }
-  function myWords(){ return String(store.get('myWords', '') || '').split('\n').map(t => t.trim()).filter(Boolean).slice(0, 12); }
+  function myWords(){ return String(store.get('myWords', '') || '').split('\n').map(t => t.trim()).filter(t => t && checkWords(t) === 'ok').slice(0, 12); }
   function positionSpeech(){
     if (!speech.classList.contains('show')) return;
     const b = bounds(), w = speech.offsetWidth || 100;
@@ -1077,15 +1174,21 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     cancel(happyTimer); happyTimer = later(() => pet.classList.remove('happy'), 1000);
   }
   function petIt(){
+    if (goalPending) { goalNag(); return; }
     if (sleeping) { wake('Huh? Oh, hi!'); return; }
-    if (focusing()) { say(pick(['Shh... we’re focusing. You’ve got this!', 'Keep going, I’m knitting!', 'Back to your task, friend!']), 2600, true); return; }
+    if (isQuiet()) { quietSay(); return; }
+    notePlay(3);
+    if (focusing()) { say(pick(['Shh... we’re focusing. You’ve got this!', 'Keep going, I’m building!', 'Back to your task, friend!']), 2600, true); return; }
     happy(); sparkle(); setMoodFor('happy', 2500);
     if (kindWords && Math.random() < .35) sayKind(); else say(pick(A().pet));
     P().fun = clamp(P().fun + 6, 0, 100); renderNeeds();
   }
   function feed(){
     if (!running) return;
+    if (goalPending) { goalNag(); return; }
     if (focusing()) { say('Let’s eat after we focus!'); return; }
+    if (isQuiet()) { quietSay(); return; }
+    notePlay(3);
     const a = A(), p = P();
     if (sleeping) wake();
     if (items.some(i => i.kind === 'food')) { say('Coming!'); return; }
@@ -1095,7 +1198,10 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
   }
   function play(){
     if (!running) return;
+    if (goalPending) { goalNag(); return; }
     if (focusing()) { say('Let’s play after we focus!'); return; }
+    if (isQuiet()) { quietSay(); return; }
+    notePlay(3);
     const a = A();
     if (sleeping) wake();
     if (P().energy < 12) { say('Too sleepy to play...'); return; }
@@ -1133,8 +1239,11 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
 
   /* ---------- main loop ---------- */
   function everySecond(t){
+    attentionTick(t);
     if (focus) updateFocus(t);
-    if (focusing()) { lastNeedAt = t; renderNeeds(); return; }
+    tickGoal();
+    renderQuiet();
+    if (focusing() || isQuiet()) { lastNeedAt = t; renderNeeds(); return; }
     const p = P(), sec = Math.min(600, Math.max(0, (t - lastNeedAt) / 1000)); lastNeedAt = t;
     p.food = clamp(p.food - RATE.food * sec * (sleeping ? .5 : 1), 0, 100);
     p.fun = clamp(p.fun - RATE.fun * sec * (sleeping ? .3 : 1), 0, 100);
@@ -1142,7 +1251,7 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     if (sleeping && p.energy >= 100) wake('I feel great!');
     else if (!sleeping && !dragging && p.energy < 8) nap();
     if (items.filter(i => i.kind === 'job').length < 2 && Math.random() < .035) spawnJob();
-    if (kindWords && !sleeping && !dragging && t > nextKindAt && mathPanel.hidden) sayKind();
+    if (kindWords && !sleeping && !dragging && t > nextKindAt && boostPanel.hidden) sayKind();
     else if (!sleeping && !dragging && t > busyUntil) {
       const r = Math.random();
       if (r < .045) chatter();
@@ -1164,7 +1273,7 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
         if (d <= Math.max(step, 2)) { x = tx; y = ty; pet.classList.add('knit'); setFacing(1); if (Math.random() < dt * .5) homeSparkle(b); }
         else { x += dx / d * step; y += dy / d * step; moving = true; pet.classList.remove('knit'); if (Math.abs(dx) > 4) setFacing(dx < 0 ? -1 : 1); }
       }
-    } else if (!dragging && !sleeping && t > busyUntil) {
+    } else if (!dragging && !sleeping && !isQuiet() && t > busyUntil) {
       const target = chooseTarget(), pb = petBounds(b);
       let tx, ty, speed;
       if (target) { tx = target.x - 58; ty = target.y - 80; speed = 125; wanderTarget = null; }
@@ -1181,239 +1290,206 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
         if (Math.abs(dx) > 4) setFacing(dx < 0 ? -1 : 1);
       }
     }
-    if (!focusing()) pet.classList.remove('knit');
+    if (isQuiet() && !focus) pet.classList.add('knit'); else if (!focusing()) pet.classList.remove('knit');
     if (!dragging) place();
     pet.classList.toggle('walk', moving && !reduced);
     if (t - lastSecond >= 1000) { lastSecond = t; everySecond(t); }
     raf = win().requestAnimationFrame(tick);
   }
 
-  /* ---------- math: step-by-step explanations ---------- */
-  const fmt = n => n.toLocaleString('en-US');
-  const PLACES = ['ones', 'tens', 'hundreds', 'thousands', 'ten-thousands', 'hundred-thousands', 'millions'];
-  const placeParts = n => String(n).split('').reverse().map((c, i) => +c * 10 ** i);   // index 0 = ones
-  const showParts = n => placeParts(n).reverse().filter(v => v).map(fmt).join(' + ') || '0';
-  const upTo = (start, k) => Array.from({ length: k }, (_, i) => start + i + 1).join(', ');
-  const skip = (step, k) => Array.from({ length: k }, (_, i) => step * (i + 1)).join(', ');
-
-  function explainAdd(a, b){
-    const s = a + b, steps = [];
-    if (b === 0 || a === 0) return { answer: s, steps: ['Adding 0 keeps the number the same.', `${fmt(a)} + ${fmt(b)} = ${fmt(s)}`] };
-    if (a < 10 && b < 10) {
-      const big = Math.max(a, b), small = Math.min(a, b);
-      if (s > 10) {
-        const need = 10 - big;
-        steps.push(`Make a ten! ${big} needs ${need} more to make 10.`, `Take ${need} from ${small}. That leaves ${small - need}.`, `10 + ${small - need} = ${s}`);
-      } else steps.push(`Start at ${big} and count up ${small}: ${upTo(big, small)}.`);
-      steps.push(`So ${a} + ${b} = ${s}`);
-      return { answer: s, steps };
-    }
-    const pa = placeParts(a), pb = placeParts(b), sums = [];
-    steps.push(`Split each number by place value: ${fmt(a)} = ${showParts(a)}, and ${fmt(b)} = ${showParts(b)}.`);
-    for (let i = Math.max(pa.length, pb.length) - 1; i >= 0; i--) {
-      const x = pa[i] || 0, y = pb[i] || 0;
-      if (!x && !y) continue;
-      sums.push(x + y); steps.push(`Add the ${PLACES[i]}: ${fmt(x)} + ${fmt(y)} = ${fmt(x + y)}`);
-    }
-    steps.push(`Put them together: ${sums.map(fmt).join(' + ')} = ${fmt(s)}`);
-    return { answer: s, steps };
+  /* ---------- 💛 Boost: you are incredible ---------- */
+  const boostPanel = $('boost-panel'), bCard = $('b-card'), bStrengths = $('b-strengths'), bProud = $('b-proud'), bJar = $('b-jar');
+  const btnBoost = $('btn-boost');
+  const STRENGTHS = ['Kind', 'Creative', 'Funny', 'Brave', 'Curious', 'Hard-working', 'Helpful', 'A good friend', 'Patient', 'Smart', 'Artistic', 'Athletic', 'Musical', 'A good listener', 'Determined', 'Caring'];
+  const INCREDIBLE = ['You are incredible. Don\u2019t ever forget it.', 'The world is better with you in it.', 'You matter, just as you are.', 'You are stronger than you know.',
+    'Hard days don\u2019t change how awesome you are.', 'You are allowed to be a work in progress.', 'Be gentle with yourself. You\u2019re doing your best.', 'There is only one you, and that\u2019s amazing.'];
+  const myStrengths = () => (store.get('strengths', []) || []).filter(x => STRENGTHS.includes(x));
+  const joinWords = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1];
+  function boostLine(){
+    const mine = myWords(), jar = store.get('proud', []) || [], st = myStrengths(), r = Math.random();
+    if (st.length && r < .3) { const two = st.slice().sort(() => Math.random() - .5).slice(0, 2).map(x => x.toLowerCase()); return `You are ${joinWords(two)}. That\u2019s who you are! 💛`; }
+    if (jar.length && r < .5) return `Remember when you were proud of this: \u201c${pick(jar).text}\u201d You did that!`;
+    if (mine.length && r < .75) return pick(mine);
+    return pick(INCREDIBLE);
   }
-  function explainSub(a, b){
-    if (a < b) {
-      const r = explainSub(b, a);
-      return { answer: a - b, steps: [`${fmt(b)} is bigger than ${fmt(a)}, so the answer goes below zero.`, `First find ${fmt(b)} − ${fmt(a)}:`, ...r.steps.slice(0, -1), `So ${fmt(a)} − ${fmt(b)} = −${fmt(b - a)}`] };
-    }
-    const d = a - b, steps = [];
-    if (b === 0) return { answer: a, steps: ['Taking away 0 leaves the number the same.', `${fmt(a)} − 0 = ${fmt(a)}`] };
-    if (a <= 20) return { answer: d, steps: [`Think addition: ${b} + ? = ${a}`, `${b} + ${d} = ${a}`, `So ${a} − ${b} = ${d}`] };
-    steps.push(`Count up from ${fmt(b)} to ${fmt(a)} using friendly jumps.`);
-    let cur = b; const jumps = [];
-    for (let p = 10; p <= a; p *= 10) {
-      if (cur % p === 0) continue;
-      const nx = Math.ceil(cur / p) * p;
-      if (nx <= a) { jumps.push(nx - cur); steps.push(`${fmt(cur)} → ${fmt(nx)}: jump ${fmt(nx - cur)}`); cur = nx; }
-    }
-    for (let p = 10 ** (String(a).length - 1); p >= 1; p /= 10) {
-      const k = Math.floor((a - cur) / p);
-      if (k > 0) { jumps.push(k * p); steps.push(`${fmt(cur)} → ${fmt(cur + k * p)}: jump ${fmt(k * p)}`); cur += k * p; }
-    }
-    if (jumps.length > 1) steps.push(`Add up the jumps: ${jumps.map(fmt).join(' + ')} = ${fmt(d)}`);
-    steps.push(`So ${fmt(a)} − ${fmt(b)} = ${fmt(d)}`);
-    return { answer: d, steps };
+  function renderStrengths(){
+    const st = myStrengths();
+    bStrengths.innerHTML = STRENGTHS.map(x => `<button class="chip" data-s="${x}" aria-pressed="${st.includes(x)}">${x}</button>`).join('');
   }
-  function explainMul(a, b){
-    const s = a * b, big = Math.max(a, b), small = Math.min(a, b), steps = [];
-    if (small === 0) return { answer: 0, steps: ['Anything times 0 is 0.', `${fmt(a)} × ${fmt(b)} = 0`] };
-    if (small === 1) return { answer: s, steps: ['Anything times 1 stays the same.', `${fmt(a)} × ${fmt(b)} = ${fmt(s)}`] };
-    if (big <= 12) {
-      if (small === 10 || big === 10) steps.push(`Times 10: put a zero on the end. ${small === 10 ? big : small} → ${s}`);
-      else if (small === 2) steps.push(`Times 2 means double it: ${big} + ${big} = ${s}`);
-      else if (small <= 5) steps.push(`Count by ${big}s, ${small} times: ${skip(big, small)}`);
-      else if (big === 9 || small === 9) { const o = big === 9 ? small : big; steps.push(`The 9s trick: 10 × ${o} = ${10 * o}.`, `Then take away one ${o}: ${10 * o} − ${o} = ${s}`); }
-      else steps.push(`Break ${small} into 5 + ${small - 5}.`, `${big} × 5 = ${big * 5}`, `${big} × ${small - 5} = ${big * (small - 5)}`, `Add them: ${big * 5} + ${big * (small - 5)} = ${s}`);
-      steps.push(`So ${a} × ${b} = ${s}`);
-      return { answer: s, steps };
-    }
-    const keep = small < 10 ? small : big, split = small < 10 ? big : small;
-    const parts = placeParts(split).reverse().filter(v => v);
-    if (parts.length === 1) {
-      const lead = +String(split).replace(/0+$/, ''), zeros = String(split).length - String(lead).length;
-      steps.push(`Think ${lead} × ${fmt(keep)} = ${fmt(lead * keep)}.`, `Then add ${zeros} zero${zeros > 1 ? 's' : ''} on the end.`, `So ${fmt(a)} × ${fmt(b)} = ${fmt(s)}`);
-      return { answer: s, steps };
-    }
-    steps.push(`Break ${fmt(split)} into ${parts.map(fmt).join(' + ')}.`);
-    const prods = parts.map(p => p * keep);
-    parts.forEach((p, i) => steps.push(`${fmt(p)} × ${fmt(keep)} = ${fmt(prods[i])}`));
-    steps.push(`Add them up: ${prods.map(fmt).join(' + ')} = ${fmt(s)}`);
-    return { answer: s, steps };
-  }
-  function explainDiv(a, b){
-    if (b === 0) return { answer: null, steps: ['We can’t divide by 0. There’s no way to share things into zero groups!'] };
-    const q = Math.floor(a / b), r = a % b, steps = [];
-    if (a === 0) return { answer: 0, remainder: 0, steps: ['If there’s nothing to share, everyone gets 0.', `0 ÷ ${fmt(b)} = 0`] };
-    if (b === 1) return { answer: a, remainder: 0, steps: ['Sharing into 1 group means the group gets everything.', `${fmt(a)} ÷ 1 = ${fmt(a)}`] };
-    if (q <= 12 && b <= 12) {
-      steps.push(`Think multiplication: ${b} × ? = ${a}${r ? ' (or as close as you can get without going over)' : ''}`, `${b} × ${q} = ${b * q}`);
-      if (r) steps.push(`${a} − ${b * q} = ${r} left over.`);
-    } else {
-      steps.push(`Take away big groups of ${fmt(b)} until you can’t anymore.`);
-      let rem = a; const chunks = [];
-      while (rem >= b) {
-        let p = 1; while (b * p * 10 <= rem) p *= 10;
-        const m = Math.floor(rem / (b * p)) * p;
-        chunks.push(m); steps.push(`${fmt(b)} × ${fmt(m)} = ${fmt(b * m)}. Then ${fmt(rem)} − ${fmt(b * m)} = ${fmt(rem - b * m)} left.`);
-        rem -= b * m;
-      }
-      if (chunks.length > 1) steps.push(`Add up the groups: ${chunks.map(fmt).join(' + ')} = ${fmt(q)}`);
-    }
-    steps.push(r ? `So ${fmt(a)} ÷ ${fmt(b)} = ${fmt(q)} with ${fmt(r)} left over (remainder ${fmt(r)}).` : `So ${fmt(a)} ÷ ${fmt(b)} = ${fmt(q)}`);
-    return { answer: q, remainder: r, steps };
-  }
-  const EXPLAIN = { '+': explainAdd, '−': explainSub, '×': explainMul, '÷': explainDiv };
-  function parseProblem(text){
-    const t = text.toLowerCase().replace(/,/g, '')
-      .replace(/(\d)\s*x\s*(\d)/g, '$1*$2')
-      .replace(/divided by|÷|\//g, '/').replace(/times|multiplied by|×|\*/g, '*')
-      .replace(/plus|\+/g, '+').replace(/minus|take away|[−–—-]/g, '-')
-      .replace(/[^0-9+\-*/]/g, '');
-    const m = t.match(/^(\d{1,6})([+\-*/])(\d{1,6})$/);
-    if (!m) return null;
-    return { a: +m[1], op: { '+': '+', '-': '−', '*': '×', '/': '÷' }[m[2]], b: +m[3] };
-  }
-
-  /* ---------- math: practice ---------- */
-  const mathPanel = $('math'), paneP = $('pane-practice'), paneH = $('pane-help');
-  const opsBox = $('ops'), lvlsBox = $('lvls'), problemEl = $('problem'), answerEl = $('answer'), mathMsg = $('math-msg');
-  const pSteps = $('p-steps'), hSteps = $('h-steps'), streakEl = $('streak'), qEl = $('q');
-  const LEVELS = ['Easy', 'Medium', 'Hard'];
-  const mathPrefs = Object.assign({ op: '+', lvl: 0, best: 0 }, store.get('math', {}));
-  let prob = null, tries = 0, shown = false, streak = 0, solved = false;
-  const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
-
-  function makeProblem(op, lvl){
-    let a, b;
-    if (op === '+') [a, b] = lvl === 0 ? [rnd(1, 10), rnd(1, 10)] : lvl === 1 ? [rnd(10, 99), rnd(10, 99)] : [rnd(100, 999), rnd(100, 999)];
-    else if (op === '−') { a = lvl === 0 ? rnd(5, 20) : lvl === 1 ? rnd(30, 99) : rnd(200, 999); b = lvl === 0 ? rnd(0, a) : lvl === 1 ? rnd(10, a - 5) : rnd(100, a - 20); }
-    else if (op === '×') [a, b] = lvl === 0 ? [rnd(0, 5), rnd(1, 5)] : lvl === 1 ? [rnd(2, 10), rnd(2, 10)] : [rnd(12, 99), rnd(2, 9)];
-    else { b = lvl === 0 ? rnd(1, 5) : lvl === 1 ? rnd(2, 10) : rnd(2, 9); const q = lvl === 0 ? rnd(1, 5) : lvl === 1 ? rnd(2, 10) : rnd(11, 99); a = b * q; }
-    return Object.assign({ a, b, op }, EXPLAIN[op](a, b));
-  }
-  function renderChips(){
-    opsBox.innerHTML = ['+', '−', '×', '÷'].map(o => `<button class="chip" data-op="${o}" aria-pressed="${o === mathPrefs.op}" aria-label="${{ '+': 'Adding', '−': 'Subtracting', '×': 'Times', '÷': 'Dividing' }[o]}">${o}</button>`).join('');
-    lvlsBox.innerHTML = LEVELS.map((l, i) => `<button class="chip" data-lvl="${i}" aria-pressed="${i === mathPrefs.lvl}">${l}</button>`).join('');
-  }
-  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  function showSteps(box, steps, title){
-    box.innerHTML = (title ? `<div style="font-weight:700;padding:0 0 4px 8px">${esc(title)}</div>` : '') + '<ol>' + steps.map(s => `<li>${esc(s)}</li>`).join('') + '</ol>';
-    box.hidden = false;
-    try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
-  }
-  function newProblem(){
-    prob = makeProblem(mathPrefs.op, mathPrefs.lvl); tries = 0; shown = false; solved = false;
-    problemEl.textContent = `${fmt(prob.a)} ${prob.op} ${fmt(prob.b)} = ?`;
-    answerEl.value = ''; mathMsg.textContent = ''; mathMsg.className = 'msg'; pSteps.hidden = true;
-    renderStreak();
-  }
-  function renderStreak(){ streakEl.textContent = streak ? `🔥 ${streak} in a row${mathPrefs.best > 1 ? ` · best ${mathPrefs.best}` : ''}` : mathPrefs.best > 1 ? `Best streak: ${mathPrefs.best}` : 'Right answers help build your pet’s home!'; }
-  function petMsg(text, good){ mathMsg.textContent = `${A().name}: ${text}`; mathMsg.className = 'msg' + (good ? ' good' : ''); }
-  function checkAnswer(){
-    if (!prob || solved) { newProblem(); return; }
-    const raw = answerEl.value.replace(/[,\s]/g, '');
-    if (!/^\d+$/.test(raw)) { petMsg('Type your answer as a number.'); answerEl.focus(); return; }
-    const p = P();
-    if (+raw === prob.answer) {
-      solved = true;
-      problemEl.textContent = `${fmt(prob.a)} ${prob.op} ${fmt(prob.b)} = ${fmt(prob.answer)}`;
-      happy(); sparkle(); setMoodFor('proud', 2500);
-      p.fun = clamp(p.fun + 6, 0, 100);
-      if (shown) { streak = 0; petMsg('Yes! Now try a new one on your own.', true); }
-      else {
-        streak++; mathPrefs.best = Math.max(mathPrefs.best, streak); store.set('math', mathPrefs);
-        p.stars++;
-        const finished = addBuild();
-        petMsg(finished ? `You finished my ${A().home}! Thank you!` : `${pick(PRAISE)} That built part of my ${A().home}!`, true);
-        if (streak % 3 === 0) { petMsg(`${streak} in a row! You earned me a treat!`, true); feed(); celebrate(); }
-      }
-      renderNeeds(); renderStreak(); save();
-      later(() => { if (solved && !mathPanel.hidden) newProblem(); }, 2200);
-    } else {
-      tries++; streak = 0; renderStreak();
-      petMsg(pick(ENCOURAGE));
-      if (tries >= 2 && pSteps.hidden) giveHint();
-      answerEl.select();
-    }
-  }
-  function giveHint(){ if (prob) showSteps(pSteps, [prob.steps[0]]); }
-  function showHow(){ if (prob) { shown = true; showSteps(pSteps, prob.steps); } }
-  function solveTyped(){
-    const parsed = parseProblem(qEl.value);
-    if (!parsed) { showSteps(hSteps, ['Hmm, I can help with one step at a time, using whole numbers. Try something like 47 + 38, 82 − 47, 23 × 6 or 84 ÷ 4.']); return; }
-    const r = EXPLAIN[parsed.op](parsed.a, parsed.b);
-    showSteps(hSteps, r.steps, `${fmt(parsed.a)} ${parsed.op} ${fmt(parsed.b)}`);
-  }
-  function setTab(t){
-    const practice = t === 'practice';
-    $('tab-practice').setAttribute('aria-selected', practice); $('tab-help').setAttribute('aria-selected', !practice);
-    paneP.style.display = practice ? 'flex' : 'none'; paneH.style.display = practice ? 'none' : 'flex';
-    (practice ? answerEl : qEl).focus();
-  }
-  function openMath(){
+  function openBoost(){
     if (!running) return;
-    if (sleeping) wake('Math time!');
-    mathPanel.hidden = false; focusPanel.hidden = true; resetPanel.hidden = true; say('');
-    if (!prob) newProblem();
-    setTab(paneH.style.display === 'flex' ? 'help' : 'practice');
+    if (goalPending) { goalNag(); return; }
+    focusPanel.hidden = true; resetPanel.hidden = true;
+    if (sleeping) wake();
+    bCard.textContent = boostLine(); renderStrengths(); bJar.hidden = true; bProud.value = '';
+    boostPanel.hidden = false; happy(); sparkle();
   }
-  function closeMath(){ mathPanel.hidden = true; btnMath.focus(); }
-  const btnMath = $('btn-math');
-  const tabP = $('tab-practice'), tabH = $('tab-help'), mathClose = $('math-close'), checkBtn = $('check');
-  const hintBtn = $('hint'), showBtn = $('show'), nextBtn = $('next'), solveBtn = $('solve');
-  function bindMath(){
-    btnMath.addEventListener('click', () => mathPanel.hidden ? openMath() : closeMath());
-    mathClose.addEventListener('click', closeMath);
-    tabP.addEventListener('click', () => setTab('practice'));
-    tabH.addEventListener('click', () => setTab('help'));
-    opsBox.addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; mathPrefs.op = c.dataset.op; store.set('math', mathPrefs); renderChips(); newProblem(); answerEl.focus(); });
-    lvlsBox.addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; mathPrefs.lvl = +c.dataset.lvl; store.set('math', mathPrefs); renderChips(); newProblem(); answerEl.focus(); });
-    checkBtn.addEventListener('click', checkAnswer);
-    answerEl.addEventListener('keydown', e => { if (e.key === 'Enter') checkAnswer(); });
-    hintBtn.addEventListener('click', giveHint);
-    showBtn.addEventListener('click', showHow);
-    nextBtn.addEventListener('click', () => { streak = solved ? streak : 0; newProblem(); answerEl.focus(); });
-    solveBtn.addEventListener('click', solveTyped);
-    qEl.addEventListener('keydown', e => { if (e.key === 'Enter') solveTyped(); });
-    paneH.querySelectorAll('.key').forEach(k => k.addEventListener('click', () => { qEl.value = qEl.value.replace(/\s+$/, '') + ' ' + k.dataset.k + ' '; qEl.focus(); }));
-    mathPanel.addEventListener('keydown', e => { if (e.key === 'Escape') closeMath(); });
+  function closeBoost(){ boostPanel.hidden = true; noteGrace(6000); }
+  function bindBoost(){
+    btnBoost.addEventListener('click', () => boostPanel.hidden ? openBoost() : closeBoost());
+    bClose.addEventListener('click', closeBoost);
+    bAnother.addEventListener('click', () => { bCard.textContent = boostLine(); sparkle(); });
+    bStrengths.addEventListener('click', e => {
+      const c = e.target.closest('.chip'); if (!c) return;
+      const st = myStrengths(), v = c.dataset.s, on = !st.includes(v);
+      store.set('strengths', on ? st.concat(v) : st.filter(x => x !== v));
+      c.setAttribute('aria-pressed', on);
+      if (on) { bCard.textContent = `Yes! You are ${v.toLowerCase()}. 💛`; sparkle(); }
+    });
+    const add = () => {
+      const v = bProud.value.trim(); if (!v) { bProud.focus(); return; }
+      const chk = checkWords(v);
+      if (chk === 'safety') { bProud.value = ''; showCare(); return; }
+      if (chk === 'negative') { bCard.textContent = gentleMsg(v); bProud.value = kinderVersion(v); bProud.focus(); return; }
+      const jar = store.get('proud', []) || [];
+      jar.push({ text: v.slice(0, 80), date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) });
+      store.set('proud', jar.slice(-100)); bProud.value = '';
+      bCard.textContent = 'Added to your Proud Jar! 🫙 You should be proud.'; happy(); sparkle();
+    };
+    bProudSave.addEventListener('click', add);
+    bProud.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+    bJarBtn.addEventListener('click', () => {
+      if (!bJar.hidden) { bJar.hidden = true; return; }
+      const jar = store.get('proud', []) || [];
+      bJar.innerHTML = jar.length ? '<ol>' + jar.slice().reverse().slice(0, 20).map(n => `<li>${escH(n.text)} <span style="color:#8a8394;font-size:11px">${n.date}</span></li>`).join('') + '</ol>'
+        : '<div style="padding:0 6px">Your Proud Jar is empty. Add something you\u2019re proud of, big or small!</div>';
+      bJar.hidden = false;
+    });
+    boostPanel.addEventListener('keydown', e => { if (e.key === 'Escape') closeBoost(); });
   }
-  renderChips(); paneH.style.display = 'none';
+  const bClose = $('b-close'), bAnother = $('b-another'), bProudSave = $('b-proud-save'), bJarBtn = $('b-jar-btn');
 
-  /* ---------- focus timer (your pet knits while you work) ---------- */
+  /* ---------- class mode: play limits, time on task, daily log ---------- */
+  const quietEl = $('quiet');
+  const NUDGES = ['Psst! Eyes on your work. I’ll keep building!', 'Back to your task, friend! I’m right here.', 'I’ll be fine! Go show your work some love.', 'Let’s keep our eyes on our work!'];
+  const classMode = () => false;   // class mode (play limits / on-task tracking) has been removed
+  const playLimit = () => +store.get('playLimit', 120) || 120;
+  let playLog = [], quietUntil = +store.get('quietUntil', 0) || 0, wasQuiet = false, offRun = 0, nextNudge = 0, graceUntil = 0, playPending = 0;
+  const isQuiet = () => classMode() && Date.now() < quietUntil;
+  const dayKey = () => new Date().toLocaleDateString('en-CA');
+  function logToday(fn){
+    const log = store.get('log', {}) || {}, k = dayKey();
+    log[k] = Object.assign({ sessions: [], comebacks: 0, playSec: 0, quiet: 0, values: {} }, log[k] || {});
+    fn(log[k]);
+    const keys = Object.keys(log).sort(); while (keys.length > 14) delete log[keys.shift()];
+    store.set('log', log);
+  }
+  function isPetFocused(){
+    try { return pipWindow ? pipWindow.document.hasFocus() : (document.visibilityState === 'visible' && document.hasFocus()); } catch (e) { return false; }
+  }
+  const productiveOpen = () => !boostPanel.hidden || !resetPanel.hidden || !focusPanel.hidden;
+  function noteGrace(ms = 10000){ graceUntil = Date.now() + ms; }
+  function notePlay(weight = 2){   // a tap or button press on the pet counts as a few seconds of pet time
+    if (!classMode() || focus || isQuiet()) return;
+    const t = Date.now(); for (let i = 0; i < weight; i++) playLog.push(t);
+  }
+  function attentionTick(t){
+    if (!classMode()) { offRun = 0; return; }
+    const onPet = isPetFocused() && !productiveOpen() && t > graceUntil;
+    if (focusing() && focus.left == null) {
+      if (onPet) {
+        focus.off = (focus.off || 0) + 1; offRun++;
+        if (offRun >= 8 && t > nextNudge) { say(pick(NUDGES), 3400, true); nextNudge = t + 45000; }
+      } else offRun = 0;
+      return;
+    }
+    offRun = 0;
+    if (!classMode() || focus || isQuiet()) return;
+    if (onPet) { playLog.push(t); playPending++; }
+    playLog = playLog.filter(x => t - x < 900000);
+    if (playPending >= 10) { const n = playPending; playPending = 0; logToday(d => { d.playSec += n; }); }
+    if (playLog.length >= playLimit()) startQuiet();
+  }
+  function startQuiet(){
+    quietUntil = Date.now() + 300000; store.set('quietUntil', quietUntil);
+    playLog = []; clearItems(); wake(); wanderTarget = null;
+    logToday(d => { d.quiet++; });
+    say('I love hanging out with you! Let’s do some schoolwork now. I’ll be right here. 📚', 5200, true);
+    renderQuiet();
+  }
+  function renderQuiet(){
+    const q = isQuiet();
+    quietEl.hidden = !q || !!focus;
+    if (q) quietEl.textContent = `📚 Work time · play opens in ${mmss(quietUntil - Date.now())}`;
+    btnFeed.classList.toggle('off', q || focusing()); btnPlay.classList.toggle('off', q || focusing());
+    if (wasQuiet && !q && running) say('Play time is open again! Great work!', 3200, true);
+    wasQuiet = q;
+  }
+  function quietSay(){ say(`It’s work time! Play opens in ${mmss(quietUntil - Date.now())}. Try ⏱️ Focus or 🌿 Reset!`, 3600, true); }
+  const escH = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  function reportHTML(){
+    const log = store.get('log', {}) || {}, d = Object.assign({ sessions: [], comebacks: 0, playSec: 0, quiet: 0, values: {} }, log[dayKey()] || {});
+    const onMin = Math.round(d.sessions.reduce((a, x) => a + x.mins * (x.pct / 100), 0));
+    const done = d.sessions.filter(x => !x.stopped).length;
+    const vals = Object.entries(d.values || {}).map(([v, n]) => `${valueIcon(v)} ${escH(v)} ×${n}`).join(' · ');
+    const date = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    let h = `<div style="font-weight:800;margin-bottom:6px">${date}</div><div class="rep-stats">
+      <div><b>${onMin} min</b>focused</div><div><b>${done}</b>focus sessions</div><div><b>${d.comebacks}</b>resets</div></div>`;
+    if (vals) h += `<div style="margin-top:8px"><b>${escH(valuesTitle())} shown:</b> ${vals}</div>`;
+    h += d.sessions.length ? `<table><tr><th>Time</th><th>Goal / task</th><th>Time</th><th>Got done</th></tr>` + d.sessions.map(x =>
+      `<tr><td>${escH(x.time)}</td><td>${escH(x.task || 'Focus')}</td><td>${x.mins} min${x.stopped ? ' (stopped)' : ''}</td><td>${escH(x.done || '')}</td></tr>`).join('') + '</table>'
+      : '<div style="margin-top:8px;color:#716d79">No focus sessions yet today. Tap ⏱️ Focus to start one!</div>';
+    return h;
+  }
+  function logSession(f, stopped){
+    const totalSec = stopped ? Math.max(1, (f.total - remainingOf(f)) / 1000) : f.total / 1000;
+    const pct = Math.round(clamp((totalSec - (f.off || 0)) / totalSec, 0, 1) * 100);
+    logToday(d => d.sessions.push({ time: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }), task: f.task, mins: Math.round(totalSec / 60), pct, stopped: !!stopped, done: '' }));
+    return pct;
+  }
+  const remainingOf = f => f.left != null ? f.left : f.endAt - Date.now();
+
+  /* ---------- 🎯 goal check-in: after a few minutes with the pet, set a goal and get back to building ---------- */
+  const goalAfter = () => { const v = store.get('goalAfter', 300); return v == null ? 300 : +v; };
+  const goalLen = () => +store.get('goalLen', 10) || 10;
+  const GOAL_IDEAS = ['Finish 5 problems', 'Read 3 pages', 'Write one paragraph', 'Study my notes', 'Finish my worksheet'];
+  let freeSec = +store.get('freeSec', 0) || 0, goalPending = false, goalWarned = false;
+  function tickGoal(){
+    if (!goalAfter() || focus || goalPending || !resetPanel.hidden) return;
+    freeSec++;
+    if (freeSec % 10 === 0) store.set('freeSec', freeSec);
+    if (!goalWarned && goalAfter() > 90 && freeSec >= goalAfter() - 60) { goalWarned = true; say('In 1 minute, let’s set a goal together! 🎯', 3600, true); }
+    if (freeSec >= goalAfter()) openGoal();
+  }
+  function openGoal(){
+    if (!running) return;
+    goalPending = true; goalWarned = true;
+    boostPanel.hidden = true; resetPanel.hidden = true; clearItems(); wake(); wanderTarget = null;
+    const a = A(), mins = Math.round(goalAfter() / 60), len = goalLen();
+    $g('g-msg').textContent = `You’ve had ${mins} minute${mins === 1 ? '' : 's'} with ${a.name}! Set a goal, and ${a.name} will get back to building the ${a.home} while you work.`;
+    $g('g-label').textContent = `My goal for the next ${len} minutes:`;
+    $g('g-start').textContent = `Start my ${len} minutes`;
+    $g('g-ideas').innerHTML = GOAL_IDEAS.map(x => `<button class="chip" data-x="${x}">${x}</button>`).join('');
+    $g('g-err').textContent = '';
+    fGoal.style.display = 'flex'; fSetup.style.display = 'none'; fDone.style.display = 'none';
+    fClose.hidden = true; focusPanel.hidden = false;
+    setMoodFor('ready', 4000); say('Goal time! 🎯', 2400, true);
+    try { $g('g-in').focus(); } catch (e) {}
+  }
+  function goalNag(){ openGoal(); say('Let’s set your goal first! 🎯', 2600, true); }
+  function startGoal(){
+    const g = $g('g-in').value.trim();
+    if (!g) { $g('g-err').textContent = 'Type your goal first, or tap an idea!'; $g('g-in').focus(); return; }
+    fGoal.style.display = 'none'; fClose.hidden = false; $g('g-in').value = '';
+    startFocus('focus', goalLen(), g); focus.goal = true; saveFocus();
+  }
+  function bindGoal(){
+    $g('g-ideas').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) { $g('g-in').value = c.dataset.x; $g('g-err').textContent = ''; $g('g-in').focus(); } });
+    $g('g-start').addEventListener('click', startGoal);
+    $g('g-in').addEventListener('keydown', e => { if (e.key === 'Enter') startGoal(); });
+    $g('g-reset').addEventListener('click', () => { focusPanel.hidden = true; openReset(); });
+  }
+  const gEls = {}; ['g-msg', 'g-label', 'g-in', 'g-ideas', 'g-err', 'g-start', 'g-reset'].forEach(id => { gEls[id] = $(id); });
+  const $g = id => gEls[id];
+  const fGoal = $('f-goal');
+
+  /* ---------- focus timer (your pet builds while you work) ---------- */
   const focusPanel = $('focus-panel'), fSetup = $('f-setup'), fDone = $('f-done'), fTaskIn = $('f-task-in'), fDurs = $('f-durs');
   const fStart = $('f-start'), fStatsEl = $('f-stats'), fHow = $('f-how'), fDoneMsg = $('f-done-msg');
   const fCard = $('focus-card'), fTask = $('f-task'), fKind = $('f-kind'), fTime = $('f-time'), fBar = $('f-bar');
   const fPause = $('f-pause'), fStop = $('f-stop'), fClose = $('f-close'), fBreak = $('f-break'), fAgain = $('f-again'), fFinish = $('f-finish');
   const btnFocus = $('btn-focus'), focusLbl = $('focus-lbl');
-  const fEls = {}; ['f-feel', 'f-feel-msg', 'f-proud', 'f-proud-save', 'f-jar', 'f-jar-btn', 'f-vals', 'f-val-q', 'f-tally', 'f-stuck'].forEach(id => { fEls[id] = $(id); });
+  const fEls = {}; ['f-feel', 'f-feel-msg', 'f-proud', 'f-proud-save', 'f-jar', 'f-jar-btn', 'f-vals', 'f-val-q', 'f-tally', 'f-stuck', 'f-ontask', 'f-did', 'f-did-save', 'f-day-btn'].forEach(id => { fEls[id] = $(id); });
   const $f = id => fEls[id];
   const DURS = [5, 10, 15, 20, 25, 45];
   const FOCUS_CHEERS = ['You’re doing great. Keep going!', 'I’m right here with you.', 'Nice focus!', 'One step at a time.', 'You’ve got this!', 'I’m so proud of you!'];
@@ -1455,7 +1531,8 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
   function openFocus(){
     if (!running) return;
     if (focus) { say(focusing() ? 'We’re already focusing!' : 'Enjoy your break!'); return; }
-    mathPanel.hidden = true;
+    if (goalPending) { openGoal(); return; }
+    boostPanel.hidden = true;
     if (sleeping) wake();
     focusPanel.hidden = false; fSetup.style.display = 'flex'; fDone.style.display = 'none'; $f('f-jar').hidden = true;
     $f('f-tally').innerHTML = `<b style="width:100%;text-align:center">My ${valuesTitle().replace(/</g, '&lt;')}</b>` + tallyHTML();
@@ -1471,7 +1548,8 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     clearItems(); wake(); wanderTarget = null;
     focus = { kind, task: (task || '').trim(), total: mins * 60000, endAt: Date.now() + mins * 60000, left: null, half: false, almost: false,
               nextCheer: Date.now() + 240000 + Math.random() * 60000 };
-    saveFocus(); focusPanel.hidden = true; mathPanel.hidden = true;
+    saveFocus(); focusPanel.hidden = true; boostPanel.hidden = true; noteGrace(12000); offRun = 0;
+    freeSec = 0; store.set('freeSec', 0); goalPending = false; goalWarned = false; fGoal.style.display = 'none'; fClose.hidden = false;
     renderFocus(); renderNeeds();
     if (kind === 'focus') say(focus.task ? `Let’s focus on ${focus.task}! I’ll build while you work.` : 'Let’s focus! I’ll build while you work.', 3800, true);
     else say('Break time! Let’s play!', 2500);
@@ -1514,16 +1592,20 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     if (done.kind === 'focus') {
       const mins = Math.round(done.total / 60000);
       addMinutes(mins); fStats.scarves++; store.set('focusStats', fStats);
-      const p = P(), pieces = focusPieces(done), wasDone = p.built >= GOAL;
+      const pct = logSession(done, false), onSec = Math.round(done.total / 1000 * pct / 100);
+      const p = P(), pieces = pct >= 50 ? Math.max(1, Math.round(focusPieces(done) * pct / 100)) : 0, wasDone = p.built >= GOAL;
       p.fun = clamp(p.fun + 12, 0, 100); p.stars += pieces;
       for (let i = 0; i < pieces; i++) addBuild();
       renderFocus();
       celebrate(); happy(); setMoodFor('proud', 5000);
       say(`We did it! Look at my ${A().home}!`, 4500, true);
-      fDoneMsg.textContent = `You focused for ${mins} minute${mins === 1 ? '' : 's'}${done.task ? ' on ' + done.task : ''}! ` +
-        (wasDone ? `${A().name} earned ${pieces} bonus star${pieces > 1 ? 's' : ''} ★ for the ${A().home}.` : `${A().name} built ${pieces} piece${pieces > 1 ? 's' : ''} of the ${A().home}${P().built >= GOAL ? ' and finished it!' : '.'}`);
+      const ot = $f('f-ontask');
+      ot.hidden = !classMode();
+      ot.textContent = `👀 On task: ${mmss(onSec * 1000)} of ${mins}:00 (${pct}%)`; ot.classList.toggle('low', pct < 80);
+      fDoneMsg.textContent = (done.goal ? `🎯 Your goal: \u201c${done.task}\u201d. ` : '') + `You focused for ${mins} minute${mins === 1 ? '' : 's'}${done.task && !done.goal ? ' on ' + done.task : ''}! ` +
+        (pieces === 0 ? `Let\u2019s keep our eyes on our work next time so ${A().name} can build. You can do it!` : wasDone ? `${A().name} earned ${pieces} bonus star${pieces > 1 ? 's' : ''} ★ for the ${A().home}.` : `${A().name} built ${pieces} piece${pieces > 1 ? 's' : ''} of the ${A().home}${P().built >= GOAL ? ' and finished it!' : '.'}`);
       resetCheckIn();
-      focusPanel.hidden = false; mathPanel.hidden = true; fSetup.style.display = 'none'; fDone.style.display = 'flex';
+      focusPanel.hidden = false; boostPanel.hidden = true; fSetup.style.display = 'none'; fDone.style.display = 'flex'; fGoal.style.display = 'none'; fClose.hidden = false;
     } else {
       renderFocus();
       say('Break’s over! Ready to focus again?', 4000, true);
@@ -1533,7 +1615,7 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
   }
   function togglePause(){
     if (!focus) return;
-    if (focus.left != null) { focus.endAt = Date.now() + focus.left; focus.left = null; say('Back to work! Let’s go!', 2200, true); }
+    if (focus.left != null) { focus.endAt = Date.now() + focus.left; focus.left = null; noteGrace(10000); say('Back to work! Let’s go!', 2200, true); }
     else { focus.left = remaining(); say('Paused. Take a breath!', 2200, true); }
     saveFocus(); renderFocus();
   }
@@ -1546,6 +1628,8 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     }
     cancel(stopArmed); stopArmed = 0;
     const wasFocus = focus.kind === 'focus', did = Math.floor((focus.total - remaining()) / 60000);
+    if (wasFocus && did > 0) logSession(focus, true);
+    if (wasFocus && goalAfter()) { freeSec = Math.max(freeSec, goalAfter() - 120); goalWarned = false; store.set('freeSec', freeSec); }
     focus = null; saveFocus(); updateHome();
     if (wasFocus && did > 0) addMinutes(did);
     renderFocus(); renderNeeds();
@@ -1564,7 +1648,7 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
   function resetCheckIn(){
     renderValueChips();
     $f('f-feel').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false'));
-    $f('f-feel-msg').textContent = ''; $f('f-proud').value = '';
+    $f('f-feel-msg').textContent = ''; $f('f-proud').value = ''; $f('f-did').value = ''; $f('f-did').placeholder = 'I finished 6 math problems';
   }
   function renderJar(){
     const jar = store.get('proud', []) || [], box = $f('f-jar');
@@ -1587,6 +1671,9 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     });
     const saveProud = () => {
       const v = $f('f-proud').value.trim(); if (!v) { $f('f-proud').focus(); return; }
+      const chk = checkWords(v);
+      if (chk === 'safety') { $f('f-proud').value = ''; focusPanel.hidden = true; showCare(); return; }
+      if (chk === 'negative') { $f('f-feel-msg').textContent = `${A().name}: ${gentleMsg(v)}`; $f('f-proud').value = kinderVersion(v); return; }
       const jar = store.get('proud', []) || [];
       jar.push({ text: v.slice(0, 80), date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) });
       store.set('proud', jar.slice(-100));
@@ -1595,9 +1682,19 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     };
     $f('f-proud-save').addEventListener('click', saveProud);
     $f('f-proud').addEventListener('keydown', e => { if (e.key === 'Enter') saveProud(); });
-    $f('f-jar-btn').addEventListener('click', () => { const box = $f('f-jar'); if (box.hidden) renderJar(); else box.hidden = true; });
+    $f('f-jar-btn').addEventListener('click', () => { const box = $f('f-jar'); if (box.hidden || box.dataset.v !== 'jar') { renderJar(); box.dataset.v = 'jar'; } else box.hidden = true; });
+    $f('f-day-btn').addEventListener('click', () => { const box = $f('f-jar'); if (box.hidden || box.dataset.v !== 'day') { box.innerHTML = '<div style="padding:0 6px">' + reportHTML() + '</div>'; box.hidden = false; box.dataset.v = 'day'; } else box.hidden = true; });
+    const saveDid = () => {
+      const v = $f('f-did').value.trim(); if (!v) { $f('f-did').focus(); return; }
+      logToday(d => { const last = d.sessions[d.sessions.length - 1]; if (last) last.done = v.slice(0, 80); });
+      $f('f-did').value = ''; $f('f-did').placeholder = '✓ Saved to My Day!';
+      $f('f-feel-msg').textContent = `${A().name}: Look what you got done! That\u2019s real progress.`;
+    };
+    $f('f-did-save').addEventListener('click', saveDid);
+    $f('f-did').addEventListener('keydown', e => { if (e.key === 'Enter') saveDid(); });
     btnFocus.addEventListener('click', () => focusPanel.hidden ? openFocus() : (focusPanel.hidden = true));
-    fClose.addEventListener('click', () => { focusPanel.hidden = true; });
+    fClose.addEventListener('click', () => { if (goalPending) return; focusPanel.hidden = true; });
+    bindGoal();
     fDurs.addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; fPrefs.mins = +c.dataset.m; store.set('focusPrefs', fPrefs); renderDurs(); });
     fStart.addEventListener('click', () => startFocus('focus', fPrefs.mins, fTaskIn.value));
     fTaskIn.addEventListener('keydown', e => { if (e.key === 'Enter') startFocus('focus', fPrefs.mins, fTaskIn.value); });
@@ -1606,107 +1703,198 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     fBreak.addEventListener('click', () => startFocus('break', 5));
     fAgain.addEventListener('click', openFocus);
     fFinish.addEventListener('click', () => { focusPanel.hidden = true; });
-    focusPanel.addEventListener('keydown', e => { if (e.key === 'Escape') focusPanel.hidden = true; });
+    focusPanel.addEventListener('keydown', e => { if (e.key === 'Escape' && !goalPending) focusPanel.hidden = true; });
   }
 
-  /* ---------- "Stuck?" reset: feel → breathe → strategy → tiny step ---------- */
-  const resetPanel = $('reset-panel'), rSteps = ['r1', 'r2', 'r3', 'r4'].map(id => $(id));
-  const rFeel = $('r-feel'), r1Msg = $('r1-msg'), rRing = $('r-ring'), rBtxt = $('r-btxt'), rCount = $('r-count'), rSkip = $('r-skip');
-  const rStrats = $('r-strats'), r3Msg = $('r3-msg'), rNext = $('r-next'), rStep = $('r-step'), rGo = $('r-go'), rReady = $('r-ready'), rClose = $('r-close');
-  const btnStuck = $('btn-stuck');
+  /* ---------- 🌿 Reset (TRAILS-style): notice → calm the body → check the thought → check again → tiny step ---------- */
+  const resetPanel = $('reset-panel'), btnStuck = $('btn-stuck');
+  const R = {}; ['r1', 'r-adult', 'r2', 'r2b', 'r3', 'r4', 'r5', 'r-prog', 'r-feel', 'r-size-q', 'r-size', 'r1-msg', 'r1-next', 'r-adult-msg', 'r-adult-yes', 'r-adult-calm',
+    'r-tools', 'r-ring', 'r-num', 'r-btxt', 'r-count', 'r-skip', 'r-thoughts', 'r-helpful', 'r3-next', 'r-size2', 'r4-msg', 'r4-next', 'r4-more', 'r4-again', 'r4-adult',
+    'r-ideas', 'r-step', 'r-go', 'r-ready', 'r-close'].forEach(id => { R[id] = $(id); });
   const FEELINGS = [
-    { id: 'frustrated', label: '😤 Frustrated', say: 'It’s okay to feel frustrated. It means you care! Let’s take a breath together.', rec: ['move', 'tiny'] },
-    { id: 'confused', label: '😵 Confused', say: 'Confused means your brain is working on something new. That’s how learning feels!', rec: ['look', 'ask'] },
-    { id: 'tired', label: '😴 Tired', say: 'Being tired is real. A few slow breaths can wake your brain up.', rec: ['move', 'tiny'] },
-    { id: 'distracted', label: '🙃 Distracted', say: 'Everyone gets distracted. Noticing it is the first step back!', rec: ['tiny', 'move'] },
-    { id: 'worried', label: '😟 Worried', say: 'Thanks for telling me. You’re not alone, and you can do this. Let’s breathe.', rec: ['ask', 'tiny'] }
+    { id: 'overwhelmed', label: '🌊 Overwhelmed', say: 'That sounds like a lot. Let\u2019s slow down together, one thing at a time.' },
+    { id: 'frustrated', label: '😤 Frustrated', say: 'It\u2019s okay to feel frustrated. It means you care.' },
+    { id: 'worried', label: '😟 Worried', say: 'Thanks for telling me. You\u2019re not alone.' },
+    { id: 'sad', label: '😢 Sad', say: 'It\u2019s okay to feel sad. Your feelings matter.' },
+    { id: 'angry', label: '😠 Angry', say: 'Anger is a real feeling. Let\u2019s help your body cool down.' },
+    { id: 'distracted', label: '🙃 Distracted', say: 'Everyone gets distracted. Noticing it is the first step back!' },
+    { id: 'tired', label: '😴 Tired', say: 'Being tired is real. Some slow breaths can help your brain wake up.' },
+    { id: 'confused', label: '😵 Confused', say: 'Confused means your brain is working on something new.' }
   ];
-  const STRATS = [
-    { id: 'tiny', icon: '🪜', name: 'Break it into a tiny step', tip: 'Big tasks feel easier in small pieces. What’s the very first thing you could do?' },
-    { id: 'other', icon: '🔄', name: 'Try a different way', tip: 'Draw it, say it out loud, or try an example. There’s more than one way to solve it!' },
-    { id: 'look', icon: '📖', name: 'Look at notes or an example', tip: 'Your notes are a tool! Find one example that looks like this problem.' },
-    { id: 'ask', icon: '🙋', name: 'Ask for help', tip: 'Asking for help is brave and smart. Ask a classmate or your teacher one clear question.' },
-    { id: 'move', icon: '🧘', name: 'Quick stretch', tip: 'Stand up, reach for the sky, roll your shoulders, and shake out your hands. Then come back!' }
+  const SIZES = [['🙂', 'tiny'], ['😐', 'small'], ['😕', 'medium'], ['😣', 'big'], ['🌋', 'huge']];
+  const TOOLS = [
+    { id: 'breathe', icon: '🌬️', name: 'Belly breathing', sub: 'slow breaths in and out' },
+    { id: 'senses', icon: '🖐️', name: '5-4-3-2-1 senses', sub: 'notice what\u2019s around you' },
+    { id: 'squeeze', icon: '✊', name: 'Squeeze and let go', sub: 'tense and relax your muscles' }
   ];
-  let rFeeling = null, breathTimers = [], resetPausedFocus = false;
-  function showRStep(i){ rSteps.forEach((el, k) => { el.hidden = k !== i; }); }
+  const THOUGHTS = [
+    { t: 'I can\u2019t do this.', h: 'This is hard, AND I can do one small part.' },
+    { t: 'It\u2019s too much.', h: 'I don\u2019t have to do it all at once. Just the next step.' },
+    { t: 'Everyone else gets it.', h: 'Everyone learns at their own pace. Asking questions is smart.' },
+    { t: 'I\u2019ll never finish.', h: 'Starting is the hardest part, and I can start.' },
+    { t: 'I\u2019m not good at this.', h: 'I\u2019m not good at this YET. My brain grows when I practice.' },
+    { t: 'Something else', h: 'Thoughts aren\u2019t always facts. What would I tell a friend who felt this way? I can say that to me, too.' }
+  ];
+  const IDEAS = ['Read the first question', 'Write one sentence', 'Ask my teacher one question', 'Look at my notes', 'Do just problem #1'];
+  let rFeeling = null, size1 = 0, size2 = 0, exTimers = [], exStep = 0, exKind = '', resetPausedFocus = false;
+  const STEP_NO = { r1: 1, r2: 2, r2b: 2, r3: 3, r4: 4, r5: 5 };
+  function showR(id){
+    ['r1', 'r-adult', 'r2', 'r2b', 'r3', 'r4', 'r5'].forEach(k => { R[k].hidden = k !== id; });
+    R['r-prog'].textContent = STEP_NO[id] ? `step ${STEP_NO[id]} of 5` : '';
+    try { R[id].scrollIntoView({ block: 'nearest' }); resetPanel.scrollTop = 0; } catch (e) {}
+  }
+  const scaleHTML = sel => SIZES.map(([e, l], i) => `<button class="sz" data-n="${i + 1}" aria-pressed="${sel === i + 1}" aria-label="${i + 1}, ${l}" style="background:${['#e6f5e9', '#eef5e0', '#fbf3dc', '#fbe7da', '#f9dedf'][i]}">${e}<small>${i + 1}</small></button>`).join('');
   function openReset(){
     if (!running) return;
-    mathPanel.hidden = true; focusPanel.hidden = true;
+    boostPanel.hidden = true; focusPanel.hidden = true;
     if (sleeping) wake();
     resetPausedFocus = false;
     if (focusing() && focus.left == null) { togglePause(); resetPausedFocus = true; }
-    rFeeling = null; r1Msg.textContent = ''; r3Msg.textContent = ''; rNext.hidden = true; rStep.value = '';
-    rFeel.innerHTML = FEELINGS.map(f => `<button class="chip" data-id="${f.id}" aria-pressed="false">${f.label}</button>`).join('');
-    rGo.textContent = focusing() ? 'Back to my timer' : 'Start a 5-minute try';
-    showRStep(0); resetPanel.hidden = false;
-    say('I’m here. Let’s reset together.', 2600, true);
+    rFeeling = null; size1 = size2 = 0;
+    R['r-feel'].innerHTML = FEELINGS.map(f => `<button class="chip" data-id="${f.id}" aria-pressed="false">${f.label}</button>`).join('');
+    R['r-size'].innerHTML = scaleHTML(0); R['r-size'].hidden = true; R['r-size-q'].hidden = true;
+    R['r1-msg'].textContent = ''; R['r1-next'].hidden = true; R['r-step'].value = '';
+    R['r-go'].textContent = focusing() ? 'Back to my timer' : 'Start a 5-minute try';
+    showR('r1'); resetPanel.hidden = false;
+    say('I\u2019m here. Let\u2019s reset together.', 2600, true);
   }
   function closeReset(){
-    stopBreath(); resetPanel.hidden = true;
+    stopEx(); resetPanel.hidden = true; noteGrace(8000);
+    if (goalPending && !focus) later(openGoal, 400);
     if (resetPausedFocus && focus && focus.left != null) togglePause();
     resetPausedFocus = false;
   }
-  function stopBreath(){ breathTimers.forEach(cancel); breathTimers = []; rRing.style.transform = 'scale(.8)'; }
-  function startBreath(){
-    showRStep(1); stopBreath();
-    const cycles = 3; let t = 0;
-    const at = (ms, fn) => breathTimers.push(later(fn, ms));
-    for (let c = 0; c < cycles; c++) {
-      at(t, () => { rBtxt.textContent = 'Breathe in... 2... 3... 4'; rRing.style.transitionDuration = '4s'; rRing.style.transform = 'scale(1.7)'; rCount.textContent = `Breath ${c + 1} of ${cycles}`; });
-      t += 4000;
-      at(t, () => { rBtxt.textContent = 'Hold...'; });
-      t += 2000;
-      at(t, () => { rBtxt.textContent = 'Breathe out... 2... 3... 4'; rRing.style.transform = 'scale(.8)'; });
-      t += 4500;
-    }
-    at(t, () => { rBtxt.textContent = 'Nice. Your brain is ready!'; });
-    at(t + 1400, showStrategies);
+  function showAdult(msg){
+    R['r-adult-msg'].textContent = msg; showR('r-adult');
   }
-  function showStrategies(){
-    stopBreath(); showRStep(2);
-    const rec = rFeeling ? rFeeling.rec : [];
-    const order = STRATS.slice().sort((a, b) => (rec.includes(b.id) ? 1 : 0) - (rec.includes(a.id) ? 1 : 0));
-    rStrats.innerHTML = order.map(st => `<button class="strat" data-id="${st.id}" aria-pressed="false"><span>${st.icon}</span><span>${st.name}</span>${rec.includes(st.id) ? '<span class="rec">good pick</span>' : ''}</button>`).join('');
+  function showTools(){
+    stopEx();
+    R['r-tools'].innerHTML = TOOLS.map(t => `<button class="strat" data-id="${t.id}"><span>${t.icon}</span><span><b>${t.name}</b><br><small style="color:#716d79">${t.sub}</small></span></button>`).join('');
+    showR('r2');
+  }
+  function stopEx(){ exTimers.forEach(cancel); exTimers = []; R['r-ring'].style.transform = 'scale(.8)'; R['r-num'].textContent = ''; }
+  function runTool(kind){
+    exKind = kind; exStep = 0; stopEx(); showR('r2b');
+    const ring = R['r-ring'], txt = R['r-btxt'], cnt = R['r-count'], skip = R['r-skip'];
+    const at = (ms, fn) => exTimers.push(later(fn, ms));
+    ring.style.transitionDuration = '4s';
+    if (kind === 'breathe') {
+      skip.textContent = 'Skip ➜'; let t = 0;
+      for (let c = 0; c < 3; c++) {
+        at(t, () => { txt.textContent = 'Breathe in through your nose... 2... 3... 4'; ring.style.transform = 'scale(1.7)'; cnt.textContent = `Breath ${c + 1} of 3`; });
+        t += 4000; at(t, () => { txt.textContent = 'Hold...'; }); t += 2000;
+        at(t, () => { txt.textContent = 'Breathe out slowly... 2... 3... 4'; ring.style.transform = 'scale(.8)'; }); t += 4500;
+      }
+      at(t, () => { txt.textContent = 'Nice. Notice how your body feels.'; });
+      at(t + 1600, toThoughts);
+    } else if (kind === 'squeeze') {
+      skip.textContent = 'Skip ➜';
+      const parts = [['✊', 'Squeeze your hands into tight fists...', 'And let go. Feel them relax.'], ['🤷', 'Lift your shoulders up to your ears...', 'And drop them down. Ahh.'],
+        ['🦶', 'Press your feet hard into the floor...', 'And relax your legs.'], ['😬', 'Scrunch up your whole face...', 'And let it go soft.']];
+      let t = 0;
+      parts.forEach(([e, a, b], i) => {
+        at(t, () => { R['r-num'].textContent = e; txt.textContent = a + ' 3... 2... 1...'; ring.style.transitionDuration = '1s'; ring.style.transform = 'scale(1.5)'; cnt.textContent = `${i + 1} of ${parts.length}`; });
+        t += 4200;
+        at(t, () => { txt.textContent = b; ring.style.transitionDuration = '2.5s'; ring.style.transform = 'scale(.8)'; });
+        t += 3200;
+      });
+      at(t, () => { R['r-num'].textContent = '😌'; txt.textContent = 'Notice how loose and calm your body feels.'; });
+      at(t + 2200, toThoughts);
+    } else {
+      skip.textContent = 'Next ➜';
+      senseStep();
+    }
+  }
+  const SENSES = [['5', '👀 Look around. Find 5 things you can SEE.'], ['4', '✋ Notice 4 things you can FEEL, like your chair or your feet on the floor.'],
+    ['3', '👂 Listen for 3 things you can HEAR.'], ['2', '👃 Notice 2 things you can SMELL.'], ['1', '👅 Notice 1 thing you can TASTE.']];
+  function senseStep(){
+    const [n, prompt] = SENSES[exStep];
+    R['r-num'].textContent = n; R['r-btxt'].textContent = prompt; R['r-count'].textContent = 'Take your time. Tap Next when you\u2019re ready.';
+    R['r-ring'].style.transitionDuration = '.6s'; R['r-ring'].style.transform = `scale(${1.6 - exStep * .15})`;
+  }
+  function toThoughts(){
+    stopEx();
+    R['r-thoughts'].innerHTML = THOUGHTS.map((x, i) => `<button class="strat" data-i="${i}" aria-pressed="false"><span>💭</span><span>${x.t === 'Something else' ? x.t : '\u201c' + x.t + '\u201d'}</span></button>`).join('');
+    R['r-helpful'].hidden = true; R['r3-next'].hidden = true;
+    showR('r3');
+  }
+  function toRecheck(){
+    R['r-size2'].innerHTML = scaleHTML(0); R['r4-msg'].textContent = ''; R['r4-next'].hidden = true; R['r4-more'].hidden = true;
+    showR('r4');
+  }
+  function toTinyStep(){
+    R['r-ideas'].innerHTML = IDEAS.map(x => `<button class="chip" data-x="${x}">${x}</button>`).join('');
+    showR('r5'); R['r-step'].focus();
   }
   function finishReset(startTry){
     const per = valuesList().find(v => /persever/i.test(v)) || valuesList()[0];
     addValue(per);
-    const step = rStep.value.trim();
-    stopBreath(); resetPanel.hidden = true;
-    const t = store.get('comebacks', 0) + 1; store.set('comebacks', t);
-    if (focus && focus.kind === 'focus') {
-      if (step) focus.task = step;
-      if (focus.left != null) togglePause();
-      resetPausedFocus = false;
-    } else if (startTry) startFocus('focus', 5, step || 'my next step');
+    const step = R['r-step'].value.trim();
+    stopEx(); resetPanel.hidden = true;
+    const t = store.get('comebacks', 0) + 1; store.set('comebacks', t); logToday(d => { d.comebacks++; }); noteGrace(10000);
+    if (focus && focus.kind === 'focus') { if (step) focus.task = step; if (focus.left != null) togglePause(); }
+    else if (startTry) startFocus('focus', 5, step || 'my next step');
+    if (goalPending && !focus) later(openGoal, 1200);
     resetPausedFocus = false;
     happy(); sparkle();
-    later(() => say(`${teamName()} persevere! That’s comeback #${t}. You’ve got this!`, 4200, true), 400);
+    later(() => say(`You did it! That\u2019s reset #${t}. ${teamName()} persevere, and you are incredible. 💛`, 4600, true), 400);
   }
   function bindReset(){
     btnStuck.addEventListener('click', () => resetPanel.hidden ? openReset() : closeReset());
     $f('f-stuck').addEventListener('click', openReset);
-    rClose.addEventListener('click', closeReset);
-    rFeel.addEventListener('click', e => {
+    R['r-close'].addEventListener('click', closeReset);
+    R['r-feel'].addEventListener('click', e => {
       const c = e.target.closest('.chip'); if (!c) return;
-      rFeel.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c));
+      R['r-feel'].querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c));
       rFeeling = FEELINGS.find(f => f.id === c.dataset.id);
-      r1Msg.textContent = `${A().name}: ${rFeeling.say}`;
-      later(startBreath, 2600);
+      R['r1-msg'].textContent = `${A().name}: ${rFeeling.say}`;
+      R['r-size-q'].hidden = false; R['r-size'].hidden = false;
     });
-    rSkip.addEventListener('click', showStrategies);
-    rStrats.addEventListener('click', e => {
+    R['r-size'].addEventListener('click', e => {
+      const b = e.target.closest('.sz'); if (!b) return;
+      size1 = +b.dataset.n; R['r-size'].innerHTML = scaleHTML(size1);
+      R['r1-next'].hidden = false;
+      if (size1 === 5) showAdult('That\u2019s a really big feeling. Talking to a trusted adult is a strong, smart choice. You don\u2019t have to handle it alone.');
+    });
+    R['r1-next'].addEventListener('click', showTools);
+    R['r-adult-calm'].addEventListener('click', showTools);
+    R['r-adult-yes'].addEventListener('click', () => {
+      R['r-adult-msg'].textContent = 'Great choice. Go let them know you need to talk. I\u2019ll be right here when you get back. 💛';
+      say('I\u2019m proud of you for asking for help. 💛', 4000, true);
+      later(closeReset, 4500);
+    });
+    R['r-tools'].addEventListener('click', e => { const b = e.target.closest('.strat'); if (b) runTool(b.dataset.id); });
+    R['r-skip'].addEventListener('click', () => {
+      if (exKind === 'senses' && exStep < SENSES.length - 1) { exStep++; senseStep(); }
+      else if (exKind === 'senses') { R['r-num'].textContent = '😌'; R['r-btxt'].textContent = 'You\u2019re here, right now. Nice job.'; exKind = 'done'; R['r-skip'].textContent = 'Next ➜'; }
+      else toThoughts();
+    });
+    R['r-thoughts'].addEventListener('click', e => {
       const b = e.target.closest('.strat'); if (!b) return;
-      rStrats.querySelectorAll('.strat').forEach(x => x.setAttribute('aria-pressed', x === b));
-      const st = STRATS.find(x => x.id === b.dataset.id);
-      r3Msg.textContent = st.tip; rNext.hidden = false;
-      rStep.placeholder = st.id === 'ask' ? 'Ask: How do I start #3?' : st.id === 'look' ? 'Find an example in my notes' : st.id === 'move' ? 'Stretch, then do the first step' : 'Read the first question again';
+      R['r-thoughts'].querySelectorAll('.strat').forEach(x => x.setAttribute('aria-pressed', x === b));
+      const th = THOUGHTS[+b.dataset.i];
+      R['r-helpful'].innerHTML = `<b>Try this thought instead</b>${escH(th.h)}<div style="margin-top:6px;font-weight:700">And remember: you are incredible. 💛</div>`;
+      R['r-helpful'].hidden = false; R['r3-next'].hidden = false;
+      say(th.h, 4200, true);
     });
-    rNext.addEventListener('click', () => { showRStep(3); rStep.focus(); });
-    rGo.addEventListener('click', () => finishReset(true));
-    rStep.addEventListener('keydown', e => { if (e.key === 'Enter') finishReset(true); });
-    rReady.addEventListener('click', () => finishReset(false));
+    R['r3-next'].addEventListener('click', toRecheck);
+    R['r-size2'].addEventListener('click', e => {
+      const b = e.target.closest('.sz'); if (!b) return;
+      size2 = +b.dataset.n; R['r-size2'].innerHTML = scaleHTML(size2);
+      const msg = size1 && size2 < size1 ? `From ${size1} down to ${size2}! Your coping skills worked. 🎉`
+        : size1 && size2 === size1 ? 'That\u2019s okay. Feelings can take time to shrink. You\u2019re doing all the right things.'
+        : size1 && size2 > size1 ? 'Thanks for being honest. Let\u2019s try something else together.' : 'Thanks for checking in.';
+      R['r4-msg'].textContent = `${A().name}: ${msg}`;
+      R['r4-next'].hidden = size2 >= 5; R['r4-more'].hidden = size2 < 4;
+      if (size2 < size1) { happy(); sparkle(); }
+    });
+    R['r4-next'].addEventListener('click', toTinyStep);
+    R['r4-again'].addEventListener('click', showTools);
+    R['r4-adult'].addEventListener('click', () => showAdult('Talking to a trusted adult is a brave, smart choice. You don\u2019t have to handle big feelings alone.'));
+    R['r-ideas'].addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) { R['r-step'].value = c.dataset.x; R['r-step'].focus(); } });
+    R['r-go'].addEventListener('click', () => finishReset(true));
+    R['r-step'].addEventListener('keydown', e => { if (e.key === 'Enter') finishReset(true); });
+    R['r-ready'].addEventListener('click', () => finishReset(false));
     resetPanel.addEventListener('keydown', e => { if (e.key === 'Escape') closeReset(); });
   }
 
@@ -1737,14 +1925,14 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
       e.preventDefault();
       if (sleeping) { say('Zzz... (wake me up first!)'); return; }
       if (!canGoFor(it)) { say(it.kind === 'food' ? 'I’m full!' : it.kind === 'toy' ? 'Too sleepy to play...' : P().food < 20 ? 'Too hungry to work...' : 'Too tired to work...'); return; }
-      preferred = it; busyUntil = 0; say(it.kind === 'job' ? 'On my way!' : 'Ooh!');
+      notePlay(2); preferred = it; busyUntil = 0; say(it.kind === 'job' ? 'On my way!' : 'Ooh!');
     });
     stage.addEventListener('dblclick', e => { if (e.target === stage) jump(); });
     btnFeed.addEventListener('click', feed);
     btnPlay.addEventListener('click', play);
-    btnNap.addEventListener('click', () => focusing() ? say('No naps, I’m knitting!') : sleeping ? wake('Good morning!') : nap());
+    btnNap.addEventListener('click', () => goalPending ? goalNag() : isQuiet() && !sleeping ? quietSay() : focusing() ? say('No naps, I’m building!') : sleeping ? wake('Good morning!') : nap());
     bindFocus(); bindReset();
-    bindMath();
+    bindBoost();
   }
   function startPet(){
     bindPetEvents(); renderPet();
@@ -1755,6 +1943,8 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
     running = true; nextKindAt = Date.now() + 45000;
     raf = win().requestAnimationFrame(tick);
     later(() => say(`Hi! I’m ${A().name}!`), 250);
+    wasQuiet = isQuiet(); renderQuiet(); noteGrace(8000); goalPending = false;
+    if (!focus && goalAfter() && freeSec >= goalAfter()) later(openGoal, 1500);
     if (focus) { if (focus.left == null && remaining() <= 0) later(finishFocus, 1200); else { renderFocus(); place(); } }
     else if (P().stars === 0) later(() => say(`Tap a ${A().jobName} and I’ll get it!`), 3500);
   }
@@ -1815,7 +2005,20 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
   document.addEventListener('visibilitychange', save);
   const myWordsBox = $('my-words'), badgeFile = $('badge-file'), badgeClear = $('badge-clear'), badgeImg = $('badge'), landBadge = $('land-badge');
   myWordsBox.value = store.get('myWords', '') || '';
-  myWordsBox.addEventListener('input', () => store.set('myWords', myWordsBox.value));
+  const wordsNote = $('words-note');
+  function checkMyWords(){
+    const lines = myWordsBox.value.split('\n').map(t => t.trim()).filter(Boolean);
+    const unsafe = lines.find(l => checkWords(l) === 'safety'), neg = lines.find(l => checkWords(l) === 'negative');
+    if (unsafe) { wordsNote.className = 'words-note care'; wordsNote.textContent = CARE_MSG; wordsNote.hidden = false; }
+    else if (neg) {
+      wordsNote.className = 'words-note';
+      wordsNote.innerHTML = `💛 <b>“${escH(neg)}”</b> sounds like a hard thought, so your pet won’t say that one. Kind words are what you’d say to a good friend. Try: <b>“${escH(kinderVersion(neg))}”</b> <button class="linkbtn" id="words-swap">Use this instead</button>`;
+      wordsNote.hidden = false;
+      $('words-swap').onclick = () => { myWordsBox.value = myWordsBox.value.split('\n').map(l => l.trim() === neg ? kinderVersion(neg) : l).join('\n'); store.set('myWords', myWordsBox.value); checkMyWords(); };
+    } else wordsNote.hidden = true;
+  }
+  myWordsBox.addEventListener('input', () => { store.set('myWords', myWordsBox.value); checkMyWords(); });
+  checkMyWords();
   function showBadge(){
     const src = store.get('badge', null);
     [badgeImg, landBadge].forEach(img => { if (src) { img.src = src; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; } });
@@ -1842,6 +2045,13 @@ button.main:disabled{opacity:.55;cursor:not-allowed}
   valuesTitleIn.addEventListener('input', () => { store.set('valuesTitle', valuesTitleIn.value); renderValuesStrip(); });
   teamIn.addEventListener('input', () => store.set('teamName', teamIn.value));
   valuesIn.addEventListener('input', () => { store.set('valuesList', valuesIn.value); renderValuesStrip(); });
+  const goalAfterSel = $('goal-after'), goalLenSel = $('goal-len');
+  goalAfterSel.value = String(goalAfter()); goalLenSel.value = String(goalLen());
+  goalAfterSel.addEventListener('change', () => { store.set('goalAfter', +goalAfterSel.value); });
+  goalLenSel.addEventListener('change', () => store.set('goalLen', +goalLenSel.value));
+  const myday = $('myday');
+  myday.addEventListener('toggle', () => { if (myday.open) $('report').innerHTML = reportHTML(); });
+  setInterval(() => { if (myday.open) $('report').innerHTML = reportHTML(); }, 15000);
   kindBox.checked = kindWords;
   kindBox.addEventListener('change', () => { kindWords = kindBox.checked; store.set('kindWords', kindWords); });
   renderPicker(); renderLanding(); renderPet();
